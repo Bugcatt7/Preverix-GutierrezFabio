@@ -1,6 +1,6 @@
 # Validación de la especificación del Día 2
 
-**Modalidad:** Individual · **Autor:** Fabio Gutierresz Arcibia · **D0 de entrada:** `D0.pdf` en este repositorio.
+**Modalidad:** Individual · **Autor:** Fabio Gutiérrez Arcibia · **D0 de entrada:** `D0.pdf` en este repositorio.
 
 ## A. Del D0 a la especificación
 
@@ -30,14 +30,13 @@
 
 ## C. Correcciones críticas encontradas por Kiro
 
-Kiro encontró cuatro incumplimientos verificables en su lectura y señaló que no encontró otro adicional. No se agrega un quinto hallazgo.
-
 | N.º | Hallazgo (extracto breve de Kiro) | Corrección aplicada |
 |---|---|---|
 | C-1 | El extractor incluía `literal_excerpt`, pero R-10 y el diseño no exigían que fuera no vacío ni que coincidiera con el texto fuente. | R-10 y el contrato del extractor hacen obligatorio el extracto y exigen coincidencia exacta con una subcadena; PHP rechaza ausencia o discrepancia. |
 | C-2 | `ALIAS_ORGANIZACION` estaba en el modelo, pero ningún requisito ni pantalla lo usaba. | Se añade R-19 y se especifica el registro/consulta de alias ES/EN en Expedientes y Directorio. |
 | C-3 | `estado_registro` con valores actual/histórico se solapaba con `estado_vigencia=HISTORICO`. | Se renombra a `estado_version` (`ACTUAL`/`REEMPLAZADA`), distinto de vigencia factual; se actualizan R-09 y ADR-002. |
 | C-4 | `commercial_relevance` y `evidence_confidence` carecían de enums cerrados y validación antes de mostrar o persistir. | R-15 y diseño definen enums cerrados, reglas de clasificación y rechazo de valores no admitidos; se aclara que confianza no reemplaza estado de evidencia. |
+| C-5 | Los tres diagramas Mermaid en `design.md` usaban `<br/>` dentro de los nodos de `flowchart` y anotaciones compuestas (`FK_NULO`, `NOT_NULL`, `ES_EN`, etc.) en las columnas de tipo del `erDiagram`. Mermaid no procesa HTML en nodos sin `htmlLabels` y el parser del ER rechaza más de dos tokens por atributo, por lo que los diagramas no se renderizaban. Se intentó convertir los diagramas de flujo a sintaxis C4 formal (`C4Context`/`C4Container`), pero GitHub no incluye la librería C4-PlantUML y los bloques no renderizan en el repositorio publicado. | Primera corrección: se reemplazaron los `<br/>` por `\n` con sintaxis de comillas `["..."]` y se eliminaron las anotaciones compuestas del ER. Segunda corrección: dado que `C4Context`/`C4Container` no renderiza en GitHub (visor objetivo), los diagramas de contexto y contenedores usan `flowchart` con `subgraph`, formas semánticas por rol y etiquetas estructuradas que representan los mismos niveles C4 (actores, sistemas, contenedores y relaciones). El ER usa `erDiagram` limpio. Los tres diagramas renderizan correctamente en GitHub. |
 
 ## D. Registro de uso de IA
 

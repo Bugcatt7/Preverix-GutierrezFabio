@@ -10,7 +10,7 @@ Descripción del PMV en cinco líneas:
 4. El auditor compara la matriz con lo registrado y explica vacíos, conflictos y resultados parciales.
 5. El estratega propone pasos internos R01 y exporta el expediente; no promete ventas ni envía mensajes.
 
-**Autor:** Fabio Gutierresz Arcibia.
+**Autor:** Fabio Gutiérrez Arcibia.
 
 ## Documentos
 

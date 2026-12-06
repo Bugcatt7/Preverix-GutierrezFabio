@@ -14,6 +14,7 @@ Estas tareas se derivan de `requirements.md` y `design.md`. Son un plan; **no se
 - [ ] T-05 Implementar organizaciones, alias ES/EN, sedes, cargos, personas y vínculos separados; validar DEMO- y ausencia de contactos personales (R-06, R-19).
 - [ ] T-06 Implementar fuentes con fecha de consulta obligatoria y fecha de dato opcional (R-04).
 - [ ] T-07 Implementar afirmaciones con fuente obligatoria, estados controlados, extracto literal validado y versiones de solo anexado (R-05, R-07, R-09, R-10).
+- [ ] T-07b Implementar acciones R01: persistir paso, responsable (texto libre), canal, fecha objetivo y estado; permitir que el usuario registre y actualice cada campo; vincular cada acción a las celdas o fuentes que la motivan (R-18).
 
 ## Pantallas núcleo
 

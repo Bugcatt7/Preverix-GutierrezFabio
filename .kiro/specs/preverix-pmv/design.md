@@ -8,36 +8,43 @@
 
 ```mermaid
 flowchart LR
-    U[Equipo comercial del proveedor]
-    S[Fuentes oficiales públicas del cliente<br/>consultadas manualmente]
-    P[PREVERIX<br/>expediente y orientación R00 / R01]
-    G[API de Gemini<br/>extracción JSON]
-    U -->|Registra expediente y aporta texto fuente| P
-    S -.->|Enlaces y textos que el usuario registra| P
-    P -->|Texto de fuente con instrucciones de extracción| G
-    G -->|Afirmaciones candidatas estructuradas| P
-    P -->|Muestra fuente, incertidumbre y pasos internos| U
+    U["👤 Equipo comercial\ndel proveedor"]
+    S["🌐 Fuentes oficiales\npúblicas"]
+    P["🖥️ PREVERIX\nexpediente · R00/R01"]
+    G["⚙️ API de Gemini\nextracción JSON"]
+
+    S -- "Enlaces y textos\nque el usuario registra" --> P
+    U -- "Registra expediente\ny aporta texto fuente" --> P
+    P -- "Texto fuente con\ninstrucciones de extracción" --> G
+    G -- "Afirmaciones candidatas\nestructuradas" --> P
+    P -- "Muestra fuente,\nincertidumbre y pasos internos" --> U
 ```
 
 ### Nivel 2 - Contenedores
 
 ```mermaid
-flowchart LR
-    U[Equipo comercial]
-    PHP[Aplicación web<br/>PHP + HTML / CSS / JavaScript]
-    DB[(MySQL<br/>datos del expediente y evidencia)]
-    N8N[n8n<br/>orquestación de solicitudes]
-    MCP[Servidor MCP Python<br/>lectura nombrada y limitada]
-    GEM[API de Gemini<br/>JSON estructurado]
+flowchart TD
+    U["👤 Equipo comercial"]
+
+    subgraph SIS ["Sistema PREVERIX"]
+        direction LR
+        PHP["🖥️ Aplicación web\nPHP + HTML/CSS/JS"]
+        N8N["⚙️ n8n\norquestador"]
+        MCP["🔒 Servidor MCP\nPython · solo lectura"]
+        DB[("🗄️ MySQL")]
+    end
+
+    GEM["⚙️ API de Gemini\nJSON estructurado"]
+
     U -->|HTTP local| PHP
-    PHP -->|CRUD validado; única vía de escritura| DB
-    PHP -->|Solicitud de extracción, auditoría o plan| N8N
-    N8N -->|Solo herramientas de consulta| MCP
-    MCP -->|SELECT sobre vistas permitidas| DB
-    N8N -->|Texto fuente no confiable y esquema| GEM
-    GEM -->|JSON candidato; no persistir directamente| N8N
-    N8N -->|Resultado validado por esquema| PHP
-    PHP -->|Presenta para revisión humana y guarda solo tras aceptación| DB
+    PHP -->|"CRUD validado\núnica vía de escritura"| DB
+    PHP -->|"Solicitud de extracción,\nauditoría o plan"| N8N
+    N8N -->|"Solo herramientas\nde consulta"| MCP
+    MCP -->|"SELECT sobre\nvistas permitidas"| DB
+    N8N -->|"Texto fuente no confiable\ny esquema"| GEM
+    GEM -->|"JSON candidato;\nno persistir directamente"| N8N
+    N8N -->|"Resultado validado\npor esquema"| PHP
+    PHP -->|"Presenta para revisión;\nguarda solo tras aceptación"| DB
 ```
 
 **Límites:** MCP no expone `INSERT`, `UPDATE`, `DELETE`, SQL arbitrario ni herramientas que contacten personas. El resultado de Gemini nunca escribe directamente a MySQL; PHP valida el JSON, muestra procedencia y requiere aceptación antes de crear una afirmación. n8n orquesta, pero no es autoridad de persistencia.
@@ -62,100 +69,101 @@ erDiagram
     AFIRMACION o|--o| AFIRMACION : reemplaza
 
     ORGANIZACION {
-      int organizacion_id PK
-      string razon_social
-      string nombre_comercial
-      string dominio_oficial
+        int organizacion_id PK
+        string razon_social
+        string nombre_comercial
+        string dominio_oficial
     }
     ALIAS_ORGANIZACION {
-      int alias_id PK
-      int organizacion_id FK
-      string alias_texto
-      string idioma ES_EN
+        int alias_id PK
+        int organizacion_id FK
+        string alias_texto
+        string idioma
     }
     SEDE {
-      int sede_id PK
-      int organizacion_id FK
-      string nombre
-      string ubicacion_publicada
+        int sede_id PK
+        int organizacion_id FK
+        string nombre
+        string ubicacion_publicada
     }
     CARGO {
-      int cargo_id PK
-      int organizacion_id FK
-      int sede_id FK_NULO
-      string titulo_original
-      string idioma_original
-      string titulo_traducido
-      string familia_funcional
-      string nivel
+        int cargo_id PK
+        int organizacion_id FK
+        int sede_id FK
+        string titulo_original
+        string idioma_original
+        string titulo_traducido
+        string familia_funcional
+        string nivel
     }
     PERSONA {
-      int persona_id PK
-      string identificador
-      string nombre_mostrado
-      boolean es_simulada
+        int persona_id PK
+        string identificador
+        string nombre_mostrado
+        boolean es_simulada
     }
     VINCULO {
-      int vinculo_id PK
-      int persona_id FK
-      int organizacion_id FK
-      int cargo_id FK_NULO
-      date fecha_inicio NULO
-      date fecha_fin NULO
+        int vinculo_id PK
+        int persona_id FK
+        int organizacion_id FK
+        int cargo_id FK
+        date fecha_inicio
+        date fecha_fin
     }
     FUENTE {
-      int fuente_id PK
-      string tipo
-      string referencia
-      string autor NULO
-      string seccion NULO
-      date fecha_dato NULO
-      datetime fecha_consulta NOT_NULL
-      string origen_canonico
+        int fuente_id PK
+        string tipo
+        string referencia
+        string autor
+        string seccion
+        date fecha_dato
+        datetime fecha_consulta
+        string origen_canonico
     }
     AFIRMACION {
-      int afirmacion_id PK
-      string sujeto_tipo
-      int sujeto_id
-      string atributo
-      string valor
-      int fuente_id FK_NOT_NULL
-      string estado_evidencia
-      string estado_vigencia
-      int version
-      int sustituye_a_id FK_NULO
-      string estado_version ACTUAL_REEMPLAZADA
-      datetime creada_en
+        int afirmacion_id PK
+        string sujeto_tipo
+        int sujeto_id
+        string atributo
+        string valor
+        int fuente_id FK
+        string estado_evidencia
+        string estado_vigencia
+        int version
+        int sustituye_a_id FK
+        string estado_version
+        datetime creada_en
     }
     EXPEDIENTE {
-      int expediente_id PK
-      int organizacion_id FK
-      string oferta
-      string ruta
-      string objetivo
-      string profundidad
-      string modo
-      string formato_reporte
+        int expediente_id PK
+        int organizacion_id FK
+        string oferta
+        string ruta
+        string objetivo
+        string profundidad
+        string modo
+        string formato_reporte
     }
     CELDA_MATRIZ {
-      int celda_id PK
-      int expediente_id FK
-      string familia
-      string nivel
-      boolean aplicable
-      string prioridad
-      string estado_investigacion
-      string motivo_vacio NULO
+        int celda_id PK
+        int expediente_id FK
+        string familia
+        string nivel
+        boolean aplicable
+        string prioridad
+        string estado_investigacion
+        string motivo_vacio
     }
     ACCION {
-      int accion_id PK
-      int expediente_id FK
-      int cargo_id FK_NULO
-      string paso
-      string canal NULO
-      string estado
-      date fecha_objetivo NULO
-      int fuente_id FK_NULO
+        int accion_id PK
+        int expediente_id FK
+        int cargo_id FK
+        string responsable_nombre
+        string paso
+        string canal
+        string estado
+        date fecha_objetivo
+        int fuente_id FK
     }
 ```
 
@@ -252,6 +260,7 @@ Todos los ejemplos son demostrativos. Entrada del usuario se valida antes de pro
 {
   "expediente_id": "EXP-DEMO-01",
   "next_milestone": "R01",
+  "data_source": "mcp-readonly",
   "official_channels": [],
   "evidence_claim_ids": []
 }
@@ -267,7 +276,9 @@ Todos los ejemplos son demostrativos. Entrada del usuario se valida antes de pro
     {
       "action": "Verificar en una fuente oficial el canal de registro o compra antes de recomendar una ruta.",
       "role_id": null,
+      "responsible_name": null,
       "channel": null,
+      "target_date": null,
       "commercial_relevance": "PENDIENTE",
       "evidence_confidence": "NINGUNA",
       "source_ids": [],
@@ -277,7 +288,7 @@ Todos los ejemplos son demostrativos. Entrada del usuario se valida antes de pro
 }
 ```
 
-El ejemplo no presenta cargo, canal o RFQ de Minera Las Bambas como hecho; explicita el vacío y su siguiente validación.
+El ejemplo no presenta cargo, canal o RFQ de Minera Las Bambas como hecho; explicita el vacío y su siguiente validación. `data_source: "mcp-readonly"` indica que los datos del directorio (cargos, vínculos, afirmaciones) llegan al agente a través del servidor MCP de solo lectura. `role_id` referencia el cargo del directorio como destino de la acción; `responsible_name` es el nombre del integrante del equipo comercial asignado (texto libre, nulo si no asignado); `target_date` es la fecha objetivo de la acción, nula si no definida aún.
 
 ## Pantallas del PMV
 

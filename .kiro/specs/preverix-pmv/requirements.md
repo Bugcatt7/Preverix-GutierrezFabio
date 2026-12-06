@@ -122,9 +122,9 @@ Cada requisito conserva un identificador estable y una condición observable. Lo
 
 ### R-18 Proponer acciones internas y trazables
 
-**Historia:** Como usuario, quiero convertir vacíos detectados en próximos pasos controlables.
+**Historia:** Como usuario, quiero convertir vacíos detectados en próximos pasos internos controlables.
 
-**Criterio de aceptación:** Cuando una auditoría encuentre un vacío, el agente debe proponer una acción interna con objetivo y estado, referenciar las celdas o fuentes que la motivan y permitir que el usuario la actualice. No debe generar ni enviar correos, mensajes o contactos externos.
+**Criterio de aceptación:** Cuando una auditoría encuentre un vacío, el agente debe proponer una acción interna con responsable, objetivo, estado y trazabilidad a las celdas o fuentes que la motivan. El usuario debe poder registrar y actualizar el estado de cada acción propuesta.
 
 ## 7. Datos maestros
 
