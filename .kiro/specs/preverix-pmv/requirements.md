@@ -58,7 +58,7 @@ Cada requisito conserva un identificador estable y una condición observable. Lo
 
 **Historia:** Como investigador, quiero distinguir una búsqueda sin resultado de una afirmación negativa.
 
-**Criterio de aceptación:** Cuando una celda no tenga evidencia registrada, el sistema debe mostrar «sin evidencia encontrada» o «no investigada», según su estado, y no inferir que el cargo, área o canal no existe. **Cubre E3 del D0.**
+**Criterio de aceptación:** Cada celda de matriz debe guardar uno de estos estados controlados: `NO_INVESTIGADA`, `SIN_EVIDENCIA`, `PARCIAL`, `CONFLICTO` o `EVIDENCIA_ENCONTRADA`. Cuando una celda no tenga evidencia registrada, el sistema debe mostrar «sin evidencia encontrada» o «no investigada», según su estado, y no inferir que el cargo, área o canal no existe. Los estados `SIN_EVIDENCIA`, `PARCIAL` y `CONFLICTO` requieren motivo. **Cubre E3 del D0.**
 
 ### R-09 Corregir sin sobrescribir
 
@@ -124,7 +124,7 @@ Cada requisito conserva un identificador estable y una condición observable. Lo
 
 **Historia:** Como usuario, quiero convertir vacíos detectados en próximos pasos internos controlables.
 
-**Criterio de aceptación:** Cuando una auditoría encuentre un vacío, el agente debe proponer una acción interna con responsable, objetivo, estado y trazabilidad a las celdas o fuentes que la motivan. El usuario debe poder registrar y actualizar el estado de cada acción propuesta.
+**Criterio de aceptación:** Cuando una auditoría encuentre un vacío, el agente debe proponer una acción interna con responsable, objetivo, estado y trazabilidad a las celdas o fuentes que la motivan. Cada acción persistida debe vincular al menos una celda o una fuente. El usuario debe poder registrar y actualizar el estado de cada acción propuesta.
 
 ## 7. Datos maestros
 

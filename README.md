@@ -4,7 +4,7 @@ Especificación del PMV PREVERIX para el caso del Día 2.
 
 Descripción del PMV en cinco líneas:
 
-1. El usuario crea un expediente con proveedor, cliente objetivo, oferta, ruta y objetivo.
+1. El usuario crea un expediente para la organización objetivo e indica país, oferta, ruta y objetivo.
 2. PREVERIX registra organizaciones, sedes, cargos, personas, vínculos, fuentes y afirmaciones por separado.
 3. El directorio presenta evidencia, vigencia, título original y traducción sin inventar datos.
 4. El auditor compara la matriz con lo registrado y explica vacíos, conflictos y resultados parciales.
@@ -16,6 +16,7 @@ Descripción del PMV en cinco líneas:
 
 - [D0 del Día 1](docs/D0.pdf)
 - [Validación y trazabilidad](docs/validacion.md)
+- [Bitácora de implementación y pruebas del Día 3](docs/bitacora-dia3.md)
 - [ADR-001: afirmaciones con fuente obligatoria](docs/adr/ADR-001-fuente-obligatoria.md)
 - [ADR-002: historial inmutable](docs/adr/ADR-002-historial-inmutable.md)
 - [Steering de producto](.kiro/steering/product.md)
@@ -28,4 +29,16 @@ Descripción del PMV en cinco líneas:
 
 ## Alcance
 
-El repositorio contiene una especificación lista para revisar. Las tareas de implementación del Día 3 no se han ejecutado. Las búsquedas sobre Minera Las Bambas tampoco se han ejecutado; no se incluyen personas ni hallazgos inventados.
+El repositorio incluye la base de evidencias y las pantallas PHP iniciales del PMV. La prospección de cargos y personas de Minera Las Bambas no se ha ejecutado; las personas y cargos incluidos en `database/seed.sql` son demostrativos y no deben interpretarse como hallazgos verificados.
+
+## Aplicación local PHP
+
+La aplicación del PMV usa PHP 8.0 o posterior, PDO MySQL y MySQL 8.0.16+ o MariaDB 10.2+; no requiere framework ni dependencias de Composer.
+
+1. Importe `database/schema.sql` y luego `database/seed.sql` una sola vez en una base `preverix` vacía. El seed usa identificadores fijos; no lo vuelva a importar sobre datos existentes. `schema.sql` es el esquema inicial, no una migración automática para bases antiguas.
+2. Copie `app/config.example.php` como `app/config.php` y ajuste host, puerto, usuario y contraseña de MariaDB. `app/config.php` está excluido de Git.
+3. Desde la raíz del proyecto, inicie `php -S 127.0.0.1:8000 -t public` y abra `http://127.0.0.1:8000/`. En XAMPP, coloque el repositorio dentro de `htdocs` y abra `http://localhost/Preverix-GutierrezFabio/`; la página raíz redirige a la aplicación.
+4. Las pantallas principales del Día 3 están en `public/`: **Ficha de expediente** (`expedientes.php`, P1), **Directorio** (`directorio.php`, P2), **Detalle con evidencia** (`detalle.php`, P3) y **Fuentes y afirmaciones** (`afirmaciones.php`, P4). La pantalla inicial es P1.
+5. Compruebe la conexión en `/health.php` (por ejemplo `http://127.0.0.1:8000/health.php`); responde `ok` si PHP puede consultar MariaDB y `unavailable` si el servicio no está listo.
+
+Las pantallas principales cubren alta/edición de expedientes, filtros de directorio, detalle con fuentes e historial y registro/versionado de afirmaciones. Los datos semilla incluyen la matriz y las acciones requeridas por el caso. El formulario no solicita correo ni teléfono personal. La integración del extractor IA, auditor automático, reporte PDF y MCP/n8n queda para la fase posterior.

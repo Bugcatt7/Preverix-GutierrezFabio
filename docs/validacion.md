@@ -2,6 +2,8 @@
 
 **Modalidad:** Individual · **Autor:** Fabio Gutiérrez Arcibia · **D0 de entrada:** `D0.pdf` en este repositorio.
 
+**Corte temporal:** este documento registra la revisión de la especificación al cierre del Día 2. No describe el estado de implementación del Día 3; para ese estado y sus pruebas, consultar `docs/bitacora-dia3.md`.
+
 ## A. Del D0 a la especificación
 
 | Requisito D0 | Requisito estable | Revisión aplicada |
@@ -32,7 +34,7 @@
 
 | N.º | Hallazgo (extracto breve de Kiro) | Corrección aplicada |
 |---|---|---|
-| C-1 | El extractor incluía `literal_excerpt`, pero R-10 y el diseño no exigían que fuera no vacío ni que coincidiera con el texto fuente. | R-10 y el contrato del extractor hacen obligatorio el extracto y exigen coincidencia exacta con una subcadena; PHP rechaza ausencia o discrepancia. |
+| C-1 | El extractor incluía `literal_excerpt`, pero R-10 y el diseño no exigían que fuera no vacío ni que coincidiera con el texto fuente. | R-10 y el contrato del extractor exigen un extracto no vacío que coincida con una subcadena. Esta es una corrección de especificación; la validación PHP no está implementada en la aplicación del Día 3 y queda pendiente para el Día 4. |
 | C-2 | `ALIAS_ORGANIZACION` estaba en el modelo, pero ningún requisito ni pantalla lo usaba. | Se añade R-19 y se especifica el registro/consulta de alias ES/EN en Expedientes y Directorio. |
 | C-3 | `estado_registro` con valores actual/histórico se solapaba con `estado_vigencia=HISTORICO`. | Se renombra a `estado_version` (`ACTUAL`/`REEMPLAZADA`), distinto de vigencia factual; se actualizan R-09 y ADR-002. |
 | C-4 | `commercial_relevance` y `evidence_confidence` carecían de enums cerrados y validación antes de mostrar o persistir. | R-15 y diseño definen enums cerrados, reglas de clasificación y rechazo de valores no admitidos; se aclara que confianza no reemplaza estado de evidencia. |

@@ -66,6 +66,7 @@ erDiagram
     EXPEDIENTE ||--o{ CELDA_MATRIZ : planifica
     EXPEDIENTE ||--o{ ACCION : contiene
     CARGO o|--o{ ACCION : objetivo
+    CELDA_MATRIZ o|--o{ ACCION : motiva
     AFIRMACION o|--o| AFIRMACION : reemplaza
 
     ORGANIZACION {
@@ -88,6 +89,8 @@ erDiagram
     }
     CARGO {
         int cargo_id PK
+        string codigo UK
+        boolean es_simulado
         int organizacion_id FK
         int sede_id FK
         string titulo_original
@@ -116,6 +119,7 @@ erDiagram
         string referencia
         string autor
         string seccion
+        boolean es_simulada
         date fecha_dato
         datetime fecha_consulta
         string origen_canonico
@@ -137,6 +141,7 @@ erDiagram
     EXPEDIENTE {
         int expediente_id PK
         int organizacion_id FK
+        string pais
         string oferta
         string ruta
         string objetivo
@@ -164,6 +169,7 @@ erDiagram
         string estado
         date fecha_objetivo
         int fuente_id FK
+        int celda_id FK
     }
 ```
 
@@ -182,7 +188,13 @@ La autoridad de compra no se infiere desde el nivel del cargo. Si se documenta, 
 | INV-5 | Enumeraciones cerradas de estado para `AFIRMACION`; el valor `SUGERIDO_POR_PREVERIX` tiene etiqueta y estilo de sugerencia; vigencia usa enum distinto. |
 | INV-6 | Afirmación versionada: clave lógica + `version` única, `sustituye_a_id`; nueva versión se inserta y anterior cambia solo a `REEMPLAZADA` en `estado_version`; `estado_vigencia` registra por separado vigencia factual. Contenido factual no editable tras guardar. |
 | INV-7 | Plantilla de extracción delimita el texto como dato no confiable; Gemini recibe esquema fijo; MCP solo lectura; prueba de inyección. |
-| INV-8 | Si `es_simulada=true`, `identificador` debe empezar `DEMO-`; PHP valida y MySQL rechaza lo contrario con `CHECK (es_simulada = 0 OR identificador LIKE 'DEMO-%')`. El formulario y la tabla no tienen campos de correo/teléfono personal. |
+| INV-8 | Si una persona o cargo es simulado, `PERSONA.identificador` o `CARGO.codigo` debe empezar `DEMO-`; si una fuente es simulada, `FUENTE.referencia` debe empezar `DEMO-`. PHP valida y MySQL rechaza identificadores simulados sin el prefijo. El formulario y las tablas no tienen campos de correo/teléfono personal. |
+
+La celda de matriz usa estados cerrados `NO_INVESTIGADA`, `SIN_EVIDENCIA`, `PARCIAL`, `CONFLICTO` y `EVIDENCIA_ENCONTRADA`. Los estados `SIN_EVIDENCIA`, `PARCIAL` y `CONFLICTO` requieren un motivo; `NO_INVESTIGADA` no implica inexistencia de cargos o canales.
+
+Cada acción debe enlazar al menos una `FUENTE` o una `CELDA_MATRIZ` motivadora. `ACCION.celda_id` añade esta trazabilidad sin crear una entidad adicional ni cambiar el conteo de once tablas.
+
+`ACCION.estado` admite `PENDIENTE`, `EN_CURSO`, `COMPLETADA` o `BLOQUEADA`; la base rechaza estados fuera del conjunto y acciones que no tengan celda ni fuente motivadora.
 
 Estados de evidencia permitidos: `CONFIRMADO_POR_CLIENTE`, `DECLARADO_POR_PROFESIONAL`, `CORROBORADO_INDEPENDIENTE`, `REPORTADO_POR_TERCERO`, `SUGERIDO_POR_PREVERIX`, `PENDIENTE_O_EN_CONFLICTO`, `VALIDADO_POR_USUARIO`. Estados de vigencia: `VIGENTE_CON_EVIDENCIA`, `VIGENCIA_PENDIENTE`, `HISTORICO`.
 
