@@ -13,7 +13,7 @@ def load_local_env() -> None:
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 key, value = line.split("=", 1)
-                os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+                os.environ[key.strip()] = value.strip().strip("\"'")
 
 
 load_local_env()

@@ -42,6 +42,10 @@ Ya dejé creado el archivo local `.vscode/mcp.json` con el intérprete virtual y
 
 ## Prueba de solo lectura
 
+Desde la raíz del repositorio, ejecuta `C:\xampp\php\php.exe mcp\probar_solo_lectura.php`. El script lee las credenciales MCP del `.env` sin mostrarlas y prueba el `INSERT`. El resultado esperado es MariaDB 1142. Si muestra un error de autenticación, revisa las credenciales localmente; no las compartas.
+
+También se puede hacer manualmente con el cliente SQL y el usuario MCP:
+
 Desde el mismo host, intenta con las credenciales MCP:
 
 ```sql
