@@ -221,10 +221,18 @@ function render_header(string $title): void
     echo '<link rel="stylesheet" href="assets/style.css"></head><body>';
     echo '<header class="site-header"><a class="brand" href="index.php">PREVERIX</a>';
     echo '<nav aria-label="Navegación principal">';
-    echo '<a href="expedientes.php">Expedientes</a><a href="directorio.php">Directorio</a>';
-    echo '<a href="detalles.php">Detalles</a>';
-    echo '<a href="afirmaciones.php">Fuentes y afirmaciones</a>';
-    echo '<a href="extraer.php">Extraer afirmaciones</a>';
+    $navItems = [
+        'expedientes.php' => 'Expedientes',
+        'directorio.php' => 'Directorio',
+        'detalles.php' => 'Detalles',
+        'afirmaciones.php' => 'Fuentes y afirmaciones',
+        'extraer.php' => 'Extraer afirmaciones',
+    ];
+    $currentPage = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    foreach ($navItems as $page => $label) {
+        $current = $currentPage === $page ? ' aria-current="page"' : '';
+        echo '<a href="' . escape_html($page) . '"' . $current . '>' . escape_html($label) . '</a>';
+    }
     echo '</nav></header><main class="container"><h1>' . escape_html($title) . '</h1>';
     render_flash();
 }
