@@ -54,4 +54,4 @@ Si ya importaste la base del Día 3, aplica una sola vez `database/day4-migratio
 - Pruebas: `docs/pruebas-dia4.md`
 - Textos de prueba: `docs/textos-prueba-dia4.md`
 
-Los resultados observados de E1–E5 están documentados en `docs/pruebas-dia4.md`. El video de entrega debe mostrar E1–E4 en la aplicación y E5 desde el cliente MCP de Visual Studio Code.
+Los resultados observados de E1–E5 están documentados en `docs/pruebas-dia4.md`. El fixture añade un cargo simulado sin titular de la familia Contratos para la consulta E5. El video de entrega debe mostrar E1–E4 en la aplicación y E5 desde el cliente MCP de Visual Studio Code.

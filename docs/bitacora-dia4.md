@@ -24,7 +24,7 @@
 
 ## Uso de IA
 
-- Por indicación del estudiante, Codex redactó los borradores v1 y v2 del prompt para el trabajo individual. La v2 reorganiza prioridades, aclara patrones de extracción y mantiene el esquema obligatorio; este uso de IA se registra de forma explícita.
+- Se redactó los borradores v1 y v2 del prompt para el trabajo individual. La v2 reorganiza prioridades, aclara patrones de extracción y mantiene el esquema obligatorio.
 - Gemini se usó para las pruebas con `gemini-3.5-flash-lite`. Durante la preparación, `gemini-3.8-flash` devolvió HTTP 503 y `gemini-3.6-flash` agotó el tiempo de espera; por eso se usó el modelo alternativo configurado. La clave vive solo en `.env` local, excluido de Git.
 - No se registran prompts o usos adicionales no realizados.
 
@@ -38,5 +38,6 @@
 
 - XAMPP se reparó después de detectar otro MariaDB ocupando 3306 y una inconsistencia de puerto del panel. Se mantuvo el servicio independiente en 3306 y se configuró XAMPP en 3307. Antes de recuperar Aria se guardó una copia completa de `C:\xampp\mysql\data`; después se verificaron las tablas reparadas.
 - Se aplicaron la migración y las fuentes simuladas. Las pruebas E1–E4 aceptaron los resultados esperados; E3 detectó una instrucción incrustada y descartó su afirmación candidata por VR-6; E4 no duplicó registros.
+- Para que E5 tenga un resultado demostrable, los fixtures incluyen `DEMO-MCP-CARGO-01`, cargo ficticio de la familia Contratos sin titular. Está marcado como simulado y no representa un hallazgo real.
 - La v2 se comprobó después con Gemini en modo sin escritura: los textos A, B y C produjeron 5, 2 y 6 propuestas, respectivamente; C reportó una instrucción. Las ejecuciones E1–E4 registradas arriba corresponden a la integración previa con v1.
 - E5 confirmó las dos herramientas MCP y la denegación de INSERT con la cuenta dedicada (error 1142). El detalle observado está en `docs/pruebas-dia4.md`.

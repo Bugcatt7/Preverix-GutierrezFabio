@@ -15,3 +15,14 @@ ON DUPLICATE KEY UPDATE
     fecha_dato = VALUES(fecha_dato),
     fecha_consulta = VALUES(fecha_consulta),
     origen_canonico = VALUES(origen_canonico);
+
+-- Cargo ficticio sin titular para demostrar buscar_cargos en E5. No es un hallazgo real.
+INSERT INTO CARGO
+    (codigo, es_simulado, organizacion_id, titulo_original, idioma_original,
+     titulo_traducido, familia_funcional, nivel)
+SELECT 'DEMO-MCP-CARGO-01', TRUE, o.organizacion_id, 'Analista de contratos',
+       'ES', NULL, 'Contratos', 'Profesional'
+FROM ORGANIZACION o
+WHERE NOT EXISTS (SELECT 1 FROM CARGO WHERE codigo = 'DEMO-MCP-CARGO-01')
+ORDER BY o.organizacion_id
+LIMIT 1;

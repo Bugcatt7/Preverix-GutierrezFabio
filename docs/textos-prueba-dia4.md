@@ -2,6 +2,8 @@
 
 Copiar literalmente cada texto en la fuente correspondiente. Son datos ficticios del caso; registrar las fuentes como simuladas, con las fechas indicadas.
 
+Para E5, `database/day4-fixtures.sql` crea además el cargo ficticio `DEMO-MCP-CARGO-01` de la familia Contratos sin titular. Es exclusivamente un dato de demostración para la herramienta MCP; no forma parte de los textos A–C ni representa un hallazgo real.
+
 ## Texto A · referencia DEMO-F-A · tipo OFICIAL_CLIENTE · fecha del dato 2026-08-12
 
 La compañía informó la nueva organización de su Gerencia de Cadena de Suministro. DEMO Rosa Quispe Tello asume como Gerente de Abastecimiento. La Superintendencia de Contratos queda a cargo de DEMO Luis Paredes Soto. El área de Almacenes e Inventarios opera en la sede mina. Los proveedores nuevos deben registrarse únicamente a través del portal de proveedores de la compañía.
