@@ -117,6 +117,10 @@ CREATE TABLE IF NOT EXISTS AFIRMACION (
     sujeto_id INT UNSIGNED NOT NULL,
     atributo VARCHAR(100) NOT NULL,
     valor TEXT NOT NULL,
+    texto_literal TEXT NULL,
+    idioma VARCHAR(10) NULL,
+    traduccion_es VARCHAR(500) NULL,
+    es_inferencia BOOLEAN NOT NULL DEFAULT FALSE,
     fuente_id INT UNSIGNED NOT NULL,
     estado_evidencia ENUM(
         'CONFIRMADO_POR_CLIENTE',
@@ -154,6 +158,34 @@ CREATE TABLE IF NOT EXISTS AFIRMACION (
         ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_afirmacion_sustituye
         FOREIGN KEY (sustituye_a_id) REFERENCES AFIRMACION (afirmacion_id)
+        ON UPDATE RESTRICT ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS DESCARTE_EXTRACCION (
+    descarte_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    fuente_id INT UNSIGNED NOT NULL,
+    sujeto_tipo VARCHAR(30) NOT NULL,
+    sujeto VARCHAR(500) NOT NULL,
+    atributo VARCHAR(100) NOT NULL,
+    valor TEXT NOT NULL,
+    texto_literal TEXT NULL,
+    regla VARCHAR(10) NOT NULL,
+    motivo VARCHAR(1000) NOT NULL,
+    creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (descarte_id),
+    KEY ix_descarte_fuente (fuente_id),
+    CONSTRAINT fk_descarte_fuente FOREIGN KEY (fuente_id) REFERENCES FUENTE (fuente_id)
+        ON UPDATE RESTRICT ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS EXTRACCION_PROCESADA (
+    procesamiento_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    fuente_id INT UNSIGNED NOT NULL,
+    texto_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    procesada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (procesamiento_id),
+    UNIQUE KEY uq_extraccion_fuente_texto (fuente_id, texto_sha256),
+    CONSTRAINT fk_extraccion_procesada_fuente FOREIGN KEY (fuente_id) REFERENCES FUENTE (fuente_id)
         ON UPDATE RESTRICT ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -245,6 +277,10 @@ BEGIN
         AND NEW.sujeto_id = OLD.sujeto_id
         AND NEW.atributo = OLD.atributo
         AND NEW.valor <=> OLD.valor
+        AND NEW.texto_literal <=> OLD.texto_literal
+        AND NEW.idioma <=> OLD.idioma
+        AND NEW.traduccion_es <=> OLD.traduccion_es
+        AND NEW.es_inferencia = OLD.es_inferencia
         AND NEW.fuente_id = OLD.fuente_id
         AND NEW.estado_evidencia = OLD.estado_evidencia
         AND NEW.estado_vigencia = OLD.estado_vigencia

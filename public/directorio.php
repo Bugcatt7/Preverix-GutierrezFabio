@@ -139,7 +139,7 @@ $subjectsStatement->execute($parameters);
 $subjects = $subjectsStatement->fetchAll();
 
 $claimRows = $pdo->query(
-    'SELECT a.sujeto_tipo, a.sujeto_id, a.atributo, a.valor, a.estado_evidencia,
+    'SELECT a.sujeto_tipo, a.sujeto_id, a.atributo, a.valor, a.texto_literal, a.idioma, a.traduccion_es, a.estado_evidencia,
             a.estado_vigencia, a.version, f.referencia, f.fecha_dato,
             f.fecha_consulta, f.es_simulada AS fuente_simulada
      FROM AFIRMACION a
@@ -256,6 +256,8 @@ render_errors($errors);
                                 ?>
                                 <div class="claim-summary">
                                     <strong><?= escape_html($claim['atributo']) ?>:</strong> <?= nl2br(escape_html($claim['valor'])) ?>
+                                    <?php if ($claim['traduccion_es']): ?><div class="muted">Traducción: <?= escape_html($claim['traduccion_es']) ?></div><?php endif; ?>
+                                    <?php if ($claim['texto_literal']): ?><div class="muted">Literal: <?= escape_html($claim['texto_literal']) ?></div><?php endif; ?>
                                     <div><span class="badge <?= $isSuggested ? 'suggested' : '' ?>"><?= escape_html(evidence_label($claim['estado_evidencia'])) ?></span>
                                         <span class="badge"><?= escape_html(validity_label($claim['estado_vigencia'])) ?></span></div>
                                     <?php if ($isSuggested): ?><strong>No es un hecho confirmado.</strong><?php endif; ?>

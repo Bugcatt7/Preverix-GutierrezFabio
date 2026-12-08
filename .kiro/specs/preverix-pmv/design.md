@@ -312,3 +312,7 @@ El ejemplo no presenta cargo, canal o RFQ de Minera Las Bambas como hecho; expli
 | Directorio y mapa | Consultar cargos/funciones, vínculos, afirmaciones, fuentes, estados y fechas; mostrar alias ES/EN sin sustituir el nombre oficial. | R-06, R-07, R-08, R-09, R-19 |
 | Revisión y auditoría | Revisar salida JSON del extractor, conflictos, vacíos y causas antes de guardar. | R-05, R-10, R-11, R-12, R-13, R-14 |
 | Plan R01 y reporte | Ver pasos, pertinencia, confianza por separado, hitos y exportar PDF. | R-03, R-15, R-16, R-17, R-18 |
+
+## Enmienda del Día 4 (2026-12-07)
+
+`AFIRMACION` conserva `texto_literal`, `idioma`, `traduccion_es` y `es_inferencia` para sustentar la verificación del extractor y mantener original/traducción separados. Se agrega `DESCARTE_EXTRACCION`, con FK obligatoria a fuente, afirmación propuesta, regla y motivo. Las fuentes simuladas siguen requiriendo referencias `DEMO-`; los cargos creados por extracción simulada reciben código `DEMO-IA-` y valores estructurales neutrales “Por clasificar” cuando familia/nivel no aparecen en la fuente. El trigger de historial compara también los nuevos campos.

@@ -224,6 +224,7 @@ function render_header(string $title): void
     echo '<a href="expedientes.php">Expedientes</a><a href="directorio.php">Directorio</a>';
     echo '<a href="detalles.php">Detalles</a>';
     echo '<a href="afirmaciones.php">Fuentes y afirmaciones</a>';
+    echo '<a href="extraer.php">Extraer afirmaciones</a>';
     echo '</nav></header><main class="container"><h1>' . escape_html($title) . '</h1>';
     render_flash();
 }

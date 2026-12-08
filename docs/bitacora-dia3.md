@@ -9,6 +9,8 @@
 
 ## A. Prompts utilizados
 
+El registro del trabajo de especificación del Día 2 está en [`bitacora-dia2.md`](bitacora-dia2.md). Esta sección documenta únicamente prompts vinculados al trabajo y verificación del Día 3.
+
 | Artefacto | Herramienta | Prompt o transcripción disponible | Estado |
 |---|---|---|---|
 | Esquema SQL | No confirmada | No se conserva el prompt literal. | No reconstruido. |

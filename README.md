@@ -16,6 +16,7 @@ Descripción del PMV en cinco líneas:
 
 - [D0 del Día 1](docs/D0.pdf)
 - [Validación y trazabilidad](docs/validacion.md)
+- [Bitácora del Día 2: especificación y uso de herramientas](docs/bitacora-dia2.md)
 - [Bitácora de implementación y pruebas del Día 3](docs/bitacora-dia3.md)
 - [ADR-001: afirmaciones con fuente obligatoria](docs/adr/ADR-001-fuente-obligatoria.md)
 - [ADR-002: historial inmutable](docs/adr/ADR-002-historial-inmutable.md)
@@ -42,3 +43,15 @@ La aplicación del PMV usa PHP 8.0 o posterior, PDO MySQL y MySQL 8.0.16+ o Mari
 5. Compruebe la conexión en `/health.php` (por ejemplo `http://127.0.0.1:8000/health.php`); responde `ok` si PHP puede consultar MariaDB y `unavailable` si el servicio no está listo.
 
 Las pantallas principales cubren alta/edición de expedientes, filtros de directorio, detalle con fuentes e historial y registro/versionado de afirmaciones. Los datos semilla incluyen la matriz y las acciones requeridas por el caso. El formulario no solicita correo ni teléfono personal. La integración del extractor IA, auditor automático, reporte PDF y MCP/n8n queda para la fase posterior.
+
+## Día 4: extractor y MCP
+
+La pantalla `public/extraer.php` invoca Gemini con salida JSON estructurada y aplica el verificador PHP antes de guardar. Usa el prompt versionado `prompts/extractor_v2.md`; la primera versión queda conservada en `prompts/extractor_v1.md`. Agrega `GEMINI_API_KEY` solo a tu `.env` local (copia `.env.example`).
+
+Si ya importaste la base del Día 3, aplica una sola vez `database/day4-migration.sql`. En una base nueva usa el `schema.sql` actualizado y el seed habitual. Registra las tres fuentes de prueba desde `database/day4-fixtures.sql` (o por la pantalla de fuentes), y pega los textos de `docs/textos-prueba-dia4.md` para E1-E4. Para E5 configura el usuario SQL con SELECT únicamente siguiendo `mcp/README.md`. Registra los resultados observados en `docs/pruebas-dia4.md`; sus filas siguen pendientes de ejecución local.
+
+- Bitacora: `docs/bitacora-dia4.md`
+- Pruebas: `docs/pruebas-dia4.md`
+- Textos de prueba: `docs/textos-prueba-dia4.md`
+
+Los resultados observados de E1–E5 están documentados en `docs/pruebas-dia4.md`. El video de entrega debe mostrar E1–E4 en la aplicación y E5 desde el cliente MCP de Visual Studio Code.

@@ -152,7 +152,10 @@ render_header('Detalle de evidencia');
                 ?>
                 <tr class="<?= $claim['estado_version'] === 'REEMPLAZADA' ? 'replaced' : '' ?>">
                     <td><?= escape_html($claim['atributo']) ?><div class="muted">Versión <?= escape_html($claim['version']) ?> · <?= escape_html($claim['creada_en']) ?></div></td>
-                    <td><?= nl2br(escape_html($claim['valor'])) ?></td>
+                    <td><?= nl2br(escape_html($claim['valor'])) ?>
+                        <?php if (!empty($claim['idioma'])): ?><div class="muted">Idioma original: <?= escape_html($claim['idioma']) ?></div><?php endif; ?>
+                        <?php if (!empty($claim['traduccion_es'])): ?><div class="muted">Traducción al español: <?= escape_html($claim['traduccion_es']) ?></div><?php endif; ?>
+                        <?php if (!empty($claim['texto_literal'])): ?><div class="muted">Texto literal: “<?= escape_html($claim['texto_literal']) ?>”</div><?php endif; ?></td>
                     <td><?= escape_html($claim['estado_version']) ?></td>
                     <td><span class="badge <?= $suggested ? 'suggested' : '' ?>"><?= escape_html(evidence_label($claim['estado_evidencia'])) ?></span>
                         <div><?= escape_html(validity_label($claim['estado_vigencia'])) ?></div>
