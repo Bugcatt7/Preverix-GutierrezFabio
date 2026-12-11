@@ -1924,7 +1924,7 @@ h1::after {
     content: "";
 }
 
-.site-header nav a:last-child {
+.site-header nav a[href="auditoria.php"] {
     margin-left: auto;
     padding: .38rem .65rem;
     border: 1px solid rgb(147 197 253 / 22%);
@@ -1935,8 +1935,13 @@ h1::after {
     white-space: nowrap;
 }
 
-.site-header nav a:last-child:hover {
+.site-header nav a[href="auditoria.php"]:hover {
     background: rgb(59 130 246 / 22%);
+}
+
+.site-header nav a[href="estratega.php"] {
+    color: #dbeafe;
+    font-size: .82rem;
 }
 
 .container {
@@ -2243,7 +2248,8 @@ pre {
         border-top: 1px solid rgb(255 255 255 / 12%);
     }
 
-    .site-header nav a:last-child {
+    .site-header nav a[href="auditoria.php"],
+    .site-header nav a[href="estratega.php"] {
         margin-left: 0;
     }
 

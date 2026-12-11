@@ -46,7 +46,25 @@ if (!is_array($request) || !is_string($request['action'] ?? null)) {
 
 if ($request['action'] === 'reset') {
     unset($_SESSION['d5_agent_history']);
+    unset($_SESSION['d5_agent_pending_plan']);
     d5_agent_json_response(['history' => []]);
+}
+if ($request['action'] === 'stage_plan') {
+    if (!is_array($request['plan'] ?? null)) {
+        d5_agent_json_response(['error' => 'La propuesta no tiene un formato válido.'], 400);
+    }
+    try {
+        $context = d5_agent_context(database());
+        [$validPlan, $validationMessage] = d5_validate_plan($request['plan'], $context['auditoria']);
+        if (!$validPlan) {
+            d5_agent_json_response(['error' => 'La propuesta no pasó la validación: ' . $validationMessage], 422);
+        }
+        $_SESSION['d5_agent_pending_plan'] = $request['plan'];
+        d5_agent_json_response(['ok' => true]);
+    } catch (Throwable $exception) {
+        error_log('PREVERIX estratega stage plan: ' . $exception::class . ': ' . $exception->getMessage());
+        d5_agent_json_response(['error' => 'No se pudo preparar el plan. Abre Auditoría Día 5 y vuelve a intentarlo.'], 503);
+    }
 }
 if ($request['action'] !== 'chat' || !is_string($request['message'] ?? null)) {
     d5_agent_json_response(['error' => 'Acción del chat no válida.'], 400);

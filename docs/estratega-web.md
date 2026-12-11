@@ -1,8 +1,8 @@
 # Chat web del estratega R01
 
-La pantalla `public/auditoria.php` incluye un chat para consultar el expediente y la matriz de evidencia sin salir de PREVERIX. El servidor obtiene el contexto con las funciones de solo lectura del auditor y envía la consulta, el contexto y el historial reciente a Gemini. La clave permanece en el servidor como `GEMINI_API_KEY`; el modelo se selecciona con `GEMINI_MODEL`.
+La pantalla independiente `public/estratega.php`, enlazada junto a Auditoria Dia 5, incluye el chat para consultar el expediente y la matriz de evidencia. El servidor obtiene el contexto con las funciones de solo lectura del auditor y envia la consulta, el contexto y el historial reciente a Gemini. La clave permanece en el servidor como `GEMINI_API_KEY`; el modelo se selecciona con `GEMINI_MODEL`.
 
-El prompt versionado está en `prompts/estratega_web_v1.md`. La respuesta usa salida JSON estructurada. Si el usuario pide un plan R01, el servidor valida el objeto con `d5_validate_plan` antes de mostrar la opción de transferirlo al formulario. Después, el usuario debe ejecutar **Validar JSON** y aceptar explícitamente; solo esa aceptación registra las acciones pendientes. El chat no tiene herramientas de escritura.
+El prompt versionado esta en `prompts/estratega_web_v1.md`. La respuesta usa salida JSON estructurada. Si el usuario pide un plan R01, el servidor valida el objeto con `d5_validate_plan` antes de ofrecer enviarlo a Auditoria Dia 5. La propuesta se vuelve a validar en la pagina de auditoria; el usuario debe revisarla y aceptarla explicitamente para registrar acciones pendientes. El chat no tiene herramientas de escritura.
 
 ## Límites y privacidad
 

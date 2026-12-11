@@ -30,14 +30,17 @@
         const button = document.createElement('button');
         button.className = 'secondary d5-chat-use-plan';
         button.type = 'button';
-        button.textContent = 'Pasar al validador';
-        button.addEventListener('click', () => {
-            const planField = document.getElementById('plan_json');
-            if (!planField) return;
-            planField.value = JSON.stringify(plan, null, 2);
-            document.getElementById('d5-plan-validator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            planField.focus({ preventScroll: true });
-            status.textContent = 'Propuesta copiada. Pulsa “Validar JSON” para revisar el plan.';
+        button.textContent = 'Enviar a Auditoría para validar';
+        button.addEventListener('click', async () => {
+            button.disabled = true;
+            status.textContent = 'Preparando la propuesta para Auditoría Día 5…';
+            try {
+                await request('stage_plan', { plan });
+                window.location.assign('auditoria.php#d5-plan-validator');
+            } catch (error) {
+                status.textContent = error.message || 'No se pudo transferir la propuesta.';
+                button.disabled = false;
+            }
         });
         details.append(summary, pre, button);
         message.append(details);
@@ -58,12 +61,12 @@
         return article;
     }
 
-    async function request(action, message = '') {
+    async function request(action, extra = {}) {
         const response = await fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-            body: JSON.stringify({ action, message }),
+            body: JSON.stringify({ action, ...extra }),
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || 'No se pudo completar la solicitud.');
@@ -82,7 +85,7 @@
         input.value = '';
         status.textContent = 'El estratega está revisando el contexto…';
         try {
-            const result = await request('chat', message);
+            const result = await request('chat', { message });
             addMessage({ role: 'model', text: result.respuesta, propuesta_plan: result.propuesta_plan });
             status.textContent = 'Respuesta generada. Revísala antes de usarla.';
         } catch (error) {

@@ -60,7 +60,7 @@ Los resultados observados de E1–E5 están documentados en `docs/pruebas-dia4.m
 
 ### Chat web del estratega R01
 
-La pantalla de auditoria incluye ahora un chat Gemini de solo lectura que consulta el expediente y la matriz. Si se solicita, devuelve un plan R01 para pasarlo al validador existente; guardar acciones sigue requiriendo validacion y aceptacion humana. Detalles, limites y privacidad: `docs/estratega-web.md`.
+La pantalla independiente `public/estratega.php`, enlazada junto a Auditoria Dia 5, ofrece el chat Gemini de solo lectura sobre el expediente y la matriz. Si se solicita, devuelve un plan R01 para pasarlo al validador de auditoria; guardar acciones sigue requiriendo validacion y aceptacion humana. Detalles, limites y privacidad: `docs/estratega-web.md`.
 
 La pantalla `public/auditoria.php` calcula los estados de la matriz 3×3 y expone `public/api/auditoria.php` en modo lectura. El estratega para VS Code MCP usa `prompts/estratega_v2.md`; la app valida referencias y exige aceptación humana antes de registrar acciones. `public/reporte-r01.php` genera el informe imprimible. La configuración del flujo y las credenciales locales están descritas en `n8n/README.md`.
 

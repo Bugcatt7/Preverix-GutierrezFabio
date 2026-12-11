@@ -240,6 +240,7 @@ function render_header(string $title): void
         'afirmaciones.php' => 'Fuentes y afirmaciones',
         'extraer.php' => 'Extraer afirmaciones',
         'auditoria.php' => 'Auditoría Día 5',
+        'estratega.php' => 'Estratega R01',
     ];
     $currentPage = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
     foreach ($navItems as $page => $label) {
