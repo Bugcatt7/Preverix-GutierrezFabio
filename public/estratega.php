@@ -2,10 +2,63 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'bootstrap.php';
+require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'day5.php';
+$audit = d5_audit(database());
 
 render_header('Estratega R01');
 echo '<link rel="stylesheet" href="assets/day5.css">';
 ?>
+<section class="panel d5-map-panel" aria-labelledby="d5-map-title">
+    <h2 id="d5-map-title">Matriz familia &times; nivel</h2>
+    <p class="muted">Mapa actual del expediente: nueve celdas. Abre cada tarjeta para ver cargos, afirmaciones y tareas de verificación.</p>
+    <div class="d5-map">
+        <?php foreach (D5_FAMILIES as $family): ?>
+            <section class="d5-row">
+                <h3><?= escape_html($family) ?></h3>
+                <div class="d5-cells">
+                    <?php foreach (D5_LEVELS as $level): ?>
+                        <?php
+                        $cell = null;
+                        foreach ($audit['celdas'] as $candidate) {
+                            if ($candidate['familia'] === $family && $candidate['nivel'] === $level) {
+                                $cell = $candidate;
+                                break;
+                            }
+                        }
+                        if ($cell === null) continue;
+                        $stateClass = match ($cell['estado']) {
+                            'Con evidencia del cliente' => 'd5-con-evidencia-del-cliente',
+                            'Evidencia parcial' => 'd5-evidencia-parcial',
+                            'Solo sugerida' => 'd5-solo-sugerida',
+                            'Sin evidencia' => 'd5-sin-evidencia',
+                            default => 'd5-no-aplica',
+                        };
+                        ?>
+                        <details class="d5-cell <?= escape_html($stateClass) ?>">
+                            <summary>
+                                <b><?= escape_html($level) ?></b>
+                                <span><?= escape_html($cell['estado']) ?></span>
+                                <small><?= count($cell['cargos']) ?> cargos &middot; <?= count($cell['afirmaciones']) ?> afirmaciones</small>
+                            </summary>
+                            <?php if ($cell['vacío']): ?>
+                                <p><?= escape_html($cell['motivo']) ?></p>
+                                <p><strong>Tarea:</strong> <?= escape_html($cell['tarea']) ?></p>
+                            <?php endif; ?>
+                            <?php foreach ($cell['cargos'] as $cargo): ?>
+                                <p><code><?= escape_html($cargo['codigo']) ?></code> &middot; <?= escape_html($cargo['titulo']) ?><?= $cargo['simulado'] ? ' <b class="demo">SIMULADO</b>' : '' ?></p>
+                            <?php endforeach; ?>
+                            <?php foreach ($cell['afirmaciones'] as $claim): ?>
+                                <p><code><?= escape_html($claim['codigo']) ?></code> <?= escape_html($claim['atributo']) ?>: <?= escape_html($claim['valor']) ?> &middot; <?= escape_html($claim['estado_evidencia']) ?> / <?= escape_html($claim['estado_vigencia']) ?><?= $claim['simulado'] ? ' &middot; SIMULADO' : '' ?></p>
+                            <?php endforeach; ?>
+                        </details>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endforeach; ?>
+    </div>
+    <p><strong><?= count($audit['vacios']) ?> vacíos detectados</strong></p>
+    <a class="button secondary" href="auditoria.php">Abrir Auditoría Día 5</a>
+</section>
 <section class="panel d5-agent" aria-labelledby="d5-agent-title">
     <div class="d5-agent-heading">
         <div>
