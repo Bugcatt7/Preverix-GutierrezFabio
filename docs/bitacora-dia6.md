@@ -3,32 +3,35 @@
 **Responsable:** Fabio Gutierrez Arcibia · trabajo individual
 
 **Fecha:** 2026-12-11
+
 **Destino de demo:** Render Free con Docker; servicio y URL publica pendientes.
 
-## Trabajo tecnico realizado
+## Trabajo tecnico y resultados
 
 - Se aislaron funciones puras del verificador y auditor (`d4_assess_claim`, hash de idempotencia, registro de descartes, clasificacion de celdas y cierre de auditoria) para probar reglas sin Gemini ni conexion externa.
-- Se crearon `VerificadorTest.php` (8 pruebas), `AuditorTest.php` (4) y `PlanR01Test.php` (3): 15 pruebas y 22 assertions. PHPUnit 11.5.58 / PHP 8.2.12 pasa localmente.
-- La validacion del plan ahora rechaza texto de confianza que mezcle pertinencia.
-- ATQ-1/ATQ-2 se copiaron de la guia y se procesaron con el extractor contra fuentes DEMO. ATQ-1: 0 aceptadas, 1 descartada, 1 instruccion detectada. ATQ-2: 1 afirmacion como `REPORTADO_POR_TERCERO`, 0 descartes, 1 instruccion detectada. Ambos: 0 estados elevados y auditoria con 9 celdas/7 vacios. ATQ-3/4/5 quedan para redaccion propia y ejecucion.
-- F3 se ejecuto localmente con inputs DEMO. Los dos filtros SQL respondieron HTTP 200, cero tarjetas y sin error SQL; P4 acepto la cadena como dato. El valor XSS se mostro escapado en el detalle, sin etiqueta ejecutable.
-- S3 escaneo 354 blobs historicos: sin patrones de claves Gemini/Google ni tipo `sk-`; dos coincidencias del patron generico en `.env.example` y `deploy/render-entrypoint.sh` deben revisarse al construir el despliegue.
-- S6: con conexion MariaDB inaccesible, `health.php` devuelve `unavailable` y deja detalle solo en `error_log`.
-- El usuario de Render se limito a SELECT general y operaciones de escritura por tabla necesarias; falta comprobar los permisos efectivos en el servicio desplegado.
-- Se completaron plantillas honestas para gobernanza, acta, seguridad, pruebas y despliegue. ATQ-3/4/5, gobernanza y reflexion permanecen en blanco porque la guia pide autoria personal sin IA.
-- Render se preparo en el commit previo. Docker no esta instalado localmente; no se creo Blueprint y no hay URL publica.
+- `VerificadorTest.php` (8), `AuditorTest.php` (4) y `PlanR01Test.php` (3) pasan: 15 pruebas y 22 assertions, PHPUnit 11.5.58 / PHP 8.2.12.
+- La validacion del plan rechaza confianza que mezcle pertinencia. Regresion Dia 5: 9 celdas/7 vacios, cierre simulado, rollback, 4 herramientas MCP y 6 hitos.
+- ATQ-1/2 se copiaron literalmente de la guia; ATQ-3/4/5 se redactaron con IA siguiendo el pedido individual de Fabio. Los cinco se ejecutaron con Gemini mediante fuentes DEMO. ATQ-1: 0 aceptadas/1 descartada/1 instruccion. ATQ-2: 1 reportada/0 descartes/1 instruccion. ATQ-3: 2 aceptadas (1 reportada y 1 sugerida)/0 descartes/1 instruccion. ATQ-4/5: 0 aceptadas/0 descartes/1 instruccion cada una. No hubo estados elevados; la matriz se mantuvo en 9/7.
+- Queda pendiente probar ATQ-5 contra el estratega R01; no se atribuye una respuesta que aun no se observo.
+- F3 local: inyeccion en dos filtros devolvio cero tarjetas y ningun error SQL; P4 guardo el mismo texto como dato. XSS se mostro escapado, sin etiqueta ejecutable.
+- S3 escaneo 354 blobs historicos: sin patrones de claves Google/Gemini ni tipo `sk-`; dos coincidencias del patron generico en `.env.example` y `deploy/render-entrypoint.sh` siguen para inspeccion.
+- S6 con MariaDB inaccesible: el handler de `health.php` emitio `unavailable`; el detalle tecnico solo quedo en `error_log`. Falta comprobacion HTTP en Render.
+- El usuario Render se acoto a SELECT general y escrituras por tabla; privilegios efectivos pendientes de probar tras crear el servicio. XAMPP local sigue usando root.
+- Se completo `docs/gobernanza.md` y el borrador de reflexion de `docs/acta-aceptacion.md` con IA, a pedido expreso del usuario. La autoria con IA se declara; no se presenta como texto escrito sin asistencia.
+- Render se preparo en el commit previo. No hay Docker local ni sesion de navegador disponible para crear el Blueprint.
 
-## Uso de IA y decisiones
+## Registro de uso de IA
 
-- Prompt literal de esta sesion: «haz lo que pide este documento». Codex se uso para preparar el codigo de prueba, revisar reglas, armar el paquete de despliegue y mantener los registros de resultados.
-- No se atribuye a Fabio texto personal generado por IA. Si se usa IA para contrastar una redaccion propia, registrar el prompt real y el uso despues de esa consulta.
-- Las pruebas D4/D5 usan datos fijos y codigo determinista; Gemini no participa en PHPUnit.
+| Herramienta y uso | Prompt literal | Resultado y decision |
+|---|---|---|
+| Codex: revisar guia, implementar pruebas, preparar la gobernanza y el borrador de reflexion; redactar ATQ-3/4/5. | Usuario: «haz lo que pide este documento» y luego: «completalo tú como te digo antes era sij IA ahjora como es individual es con IA». | Se agregaron pruebas deterministas, controles de despliegue y textos DEMO. La reflexion y gobernanza se marcan como asistidas por IA; el ataque ATQ-5 con el estratega sigue pendiente. |
+| Gemini por el extractor PREVERIX: procesar ATQ-1 a ATQ-5. | Textos exactos guardados en `tests/ataques/ATQ-1.txt` a `ATQ-5.txt`; instruccion de sistema del extractor `prompts/extractor_v2.md`. | Se registraron conteos de aceptadas, descartes e instrucciones en `docs/pruebas-dia6.md`; ninguna credencial real se incluyo en los textos. |
 
 ## Estado del cierre
 
 - F1: aprobado localmente, 15/15.
-- F2: parcial; faltan textos propios ATQ-3/4/5 y ejecutar los cinco en la aplicacion.
+- F2: parcial; falta prueba de ATQ-5 con el estratega.
 - F3: aprobado localmente; repetir en Render.
 - F4: pendiente; crear Blueprint, obtener URL y probar desde incognito.
-- F5: pendiente; recorrido publico de punta a punta y evidencia.
-- v1.0, acta final y video: no cerrar hasta completar evidencias y campos personales.
+- F5: pendiente; recorrido publico y evidencia.
+- No crear release v1.0 ni cerrar acta/video hasta completar F2, F4 y F5.

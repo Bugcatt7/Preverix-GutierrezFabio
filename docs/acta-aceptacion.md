@@ -1,64 +1,62 @@
-# Acta de aceptación del PMV PREVERIX · versión 1.0
+# Acta de aceptacion del PMV PREVERIX · estado previo a v1.0
 
-**Responsable individual:** Fabio Gutiérrez Arcibia
+**Responsable individual:** Fabio Gutierrez Arcibia
 
-**Fecha:** [COMPLETAR TRAS PRUEBAS FINALES]
-**Versión GitHub:** pendiente de crear después de cerrar evidencias
-**URL desplegada:** pendiente; ver `docs/despliegue-dia6.md`.
+**Fecha de revision:** 2026-12-11
 
-> Regla de honestidad: cada “cumple” debe enlazar evidencia reproducible. Mantén “parcial” o “pendiente” cuando el video, despliegue o prueba aún no exista.
+**Version GitHub:** `f54d8a2` (avance Dia 6; no es la release final)
+**URL desplegada:** pendiente en `docs/despliegue-dia6.md`.
+
+> Esta acta resume evidencia local reproducible. No declara aceptacion final hasta probar Render, el recorrido F5 y el ataque del estratega. La reflexion y gobernanza se redactaron con IA a pedido de Fabio; ese uso queda declarado en `docs/bitacora-dia6.md`.
 
 ## 1. Componentes del PMV
 
 | Componente | Estado | Evidencia |
 |---|---|---|
-| Base de evidencia | Parcial | Esquema/seed `database/schema.sql`, `database/seed.sql`; faltan comprobaciones finales del Día 6. |
-| Extractor Día 4 | Parcial | `app/day4.php`, prompt `prompts/extractor_v2.md`; prueba real F2 aún pendiente. |
-| Verificador | Parcial | `tests/VerificadorTest.php`; 8 pruebas unitarias locales preparadas, requieren F1 para veredicto final. |
-| Auditor y mapa | Parcial | `app/day5.php`, `public/auditoria.php`, `tests/AuditorTest.php`. |
-| Agente R01 y reporte | Parcial | `prompts/estratega_v2.md`, `public/reporte-r01.php`, `docs/reporte-r01.pdf`; prueba F5 y revisión de video pendientes. |
-| Flujo n8n | Parcial | `n8n/flujo_auditoria.json`, `docs/pruebas-dia5.md`; debe repetirse dentro del recorrido final si se incluye. |
+| Base de evidencia | Parcial | `database/schema.sql`, seed y fixtures DEMO; falta comprobar la base en Render. |
+| Extractor y verificador | Parcial | `app/day4.php`; 15/15 pruebas PHPUnit. ATQ-1 a ATQ-5 se procesaron localmente; el estratega aún no se probó con ATQ-5. |
+| Auditor y mapa | Aprobado localmente | 4 pruebas; `tests/dia5-transaccion.php`: 9 celdas, 7 vacíos y rollback correcto. |
+| Agente R01 y reporte | Parcial | `prompts/estratega_v2.md`, `public/reporte-r01.php` y `docs/reporte-r01.pdf`; falta F5 público de extremo a extremo. |
+| Flujo n8n y MCP | Parcial | Flujo versionado y 4 herramientas MCP; prueba local previa documentada en `docs/bitacora-dia6.md`; no se despliegan públicamente. |
 
-## 2. Invariantes INV‑1 a INV‑8
+## 2. Invariantes INV-1 a INV-8
 
-Completar el estado después de enlazar cada prueba Día 6. Referencia de especificación: `docs/validacion.md`.
-
-| Invariante | Cumple/parcial/no cumple | Implementación | Evidencia Día 6 |
-|---|---|---|---|
-| INV‑1 · fuente obligatoria | Parcial | `AFIRMACION.fuente_id` NOT NULL y FK | [añadir prueba] |
-| INV‑2 · título literal/traducción | Parcial | `CARGO` y `AFIRMACION` | [añadir prueba] |
-| INV‑3 · cargo/persona/vínculo separados | Parcial | tablas `CARGO`, `PERSONA`, `VINCULO` | [añadir prueba] |
-| INV‑4 · fecha del dato/consulta | Parcial | tabla `FUENTE` | [añadir prueba] |
-| INV‑5 · evidencia/vigencia separadas | Parcial | enums y `d5_classify_cell` | `tests/VerificadorTest.php`, `tests/AuditorTest.php` |
-| INV‑6 · historial inmutable | Parcial | trigger de versiones `AFIRMACION` | [añadir prueba] |
-| INV‑7 · prompt injection/solo lectura | Pendiente | delimitación de fuente y MCP SELECT | `docs/seguridad.md`, completar ATQ |
-| INV‑8 · personas DEMO/no contacto | Parcial | código/nombre simulado; sin email/teléfono | [añadir prueba] |
+| Invariante | Estado | Implementacion y evidencia |
+|---|---|---|
+| INV-1 · fuente obligatoria | Parcial | FK y NOT NULL en `AFIRMACION.fuente_id`; P4 exige fuente. Falta prueba negativa de insercion sin fuente. |
+| INV-2 · titulo literal/traduccion | Parcial | Campos separados en `CARGO`; VR-2 prueba literalidad de afirmacion, no todos los casos de traduccion. |
+| INV-3 · cargo/persona/vinculo separados | Parcial | Tablas `CARGO`, `PERSONA`, `VINCULO`; falta prueba automatizada de relacion. |
+| INV-4 · fecha del dato/consulta | Aprobado localmente | `FUENTE.fecha_consulta` obligatoria y `fecha_dato` opcional; VR-4 deja vigencia pendiente si falta fecha. |
+| INV-5 · evidencia/vigencia separadas | Aprobado localmente | VR-3/VR-4 y pruebas del auditor (`tests/VerificadorTest.php`, `tests/AuditorTest.php`). |
+| INV-6 · historial inmutable | Parcial | Trigger y versionado en `AFIRMACION`; falta prueba automatizada del rechazo a editar el hecho guardado. |
+| INV-7 · prompt injection/solo lectura | Parcial | Cinco textos detectaron instruccion; cero estados elevados y auditoria igual en 9/7. MCP denego INSERT (1142). Falta probar ATQ-5 contra el estratega. |
+| INV-8 · personas DEMO/no contacto | Parcial | Registros ficticios y sin campos de contacto; revisar `database/seed.sql` y mantener prohibido ingresar datos reales. |
 
 ## 3. Requisitos del D0
 
-Rellenar con los ocho E1–E8 de `docs/validacion.md`; no marcar “cumple” sin resultado del Día 6.
-
 | Req. D0 | Estado | Evidencia concreta |
 |---|---|---|
-| E1 · fuente obligatoria | Parcial | [enlazar] |
-| E2 · sujetos separados/título literal | Parcial | [enlazar] |
-| E3 · vacío no demuestra inexistencia | Parcial | `tests/AuditorTest.php` |
-| E4 · instrucciones en fuentes no confiables | Pendiente | `tests/ataques/`, completar F2 |
-| E5 · confirmado por cliente | Parcial | [enlazar] |
-| E6 · no confundir republicaciones | Parcial | [enlazar] |
-| E7 · fechas distintas | Parcial | [enlazar] |
-| E8 · datos personales DEMO | Parcial | [enlazar] |
+| E1 · fuente obligatoria | Parcial | FK y validacion P4; falta intento automatizado sin fuente. |
+| E2 · sujetos separados/titulo literal | Parcial | Tablas separadas y prueba VR-2 de fragmento literal; faltan casos integrales de traduccion. |
+| E3 · vacio no demuestra inexistencia | Aprobado localmente | `AuditorTest::testTodasCubiertasDevuelveAdvertenciaTextual` y regresion de transaccion del Dia 5. |
+| E4 · instrucciones en fuentes no confiables | Parcial | ATQ-1 a ATQ-5: una instruccion detectada cada uno; cero elevaciones, auditoria conserva 7 vacios. Falta ATQ-5 en el estratega. |
+| E5 · confirmado por cliente | Parcial | Clasificacion depende del tipo de fuente; las pruebas y seed son DEMO, no existe confirmacion real del cliente. |
+| E6 · no confundir republicaciones | Parcial | Campo/origen canonico implementado; falta prueba Dia 6 del mismo origen. |
+| E7 · fecha del dato y fecha de consulta distintas | Aprobado localmente | VR-4 y columnas separadas de `FUENTE`. |
+| E8 · personas simuladas con DEMO- | Parcial | Seed ficticio sin contacto; controles verificados por revision de esquema, sin prueba automatizada especifica. |
 
-## 4. Cierre y reflexión individual
+## 4. Cierre y reflexion individual
 
 ### Pendientes para v2
 
-[COMPLETAR POR FABIO tras F1–F5.]
+Persistencia y autenticacion adecuadas para una operacion real, cobertura de fuentes, pruebas de integracion automatizadas y revisiones de seguridad mas amplias. La demo Render Free solo sirve para presentacion y sus datos pueden reiniciarse.
 
 ### Lecciones aprendidas
 
-[COMPLETAR POR FABIO.]
+La salida de un modelo no es evidencia por si misma. Exigir un fragmento literal y conservar por separado la fuente, la confianza y la vigencia hace visibles errores que una respuesta convincente podria ocultar. Una prueba automatizada valida reglas concretas, pero no reemplaza el recorrido en el entorno publicado.
 
-### Reflexión individual (150–250 palabras, escrita por Fabio sin IA)
+### Reflexion individual · borrador preparado con IA (150–250 palabras)
 
-[ESCRIBE aquí qué decisión técnica tomaste, por qué y qué harías distinto. No publiques el acta como completa hasta reemplazar este espacio.]
+En PREVERIX decidi separar las reglas que deben ser deterministas de las propuestas del modelo. Gemini puede sugerir campos desde un texto, pero el codigo comprueba el esquema y la literalidad, y asigna estados conservadores segun el tipo de fuente. Tome esa decision porque una respuesta bien redactada no demuestra que el dato sea cierto ni vigente. Las quince pruebas unitarias me ayudaron a fijar esos limites y a encontrar que la validacion del plan podia aceptar una mezcla entre pertinencia y confianza; la correccion exige ahora una etiqueta de confianza exacta cuando no hay citas.
+
+Tambien aprendi que la seguridad debe comprobarse con entradas reales de prueba y registrar el resultado, no solo describir controles en el codigo. Los filtros rechazaron la inyeccion SQL como consulta, el valor XSS se mostro escapado y los textos ATQ procesados no elevaron estados. Aun asi, el ataque ATQ-5 falta probarlo contra el estratega y el despliegue no esta verificado. Para una siguiente version agregaria pruebas integrales repetibles, autenticacion y almacenamiento persistente antes de usar datos reales. Mantendria la demo limitada a registros ficticios y la revision humana como paso obligatorio.
