@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: preverix-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health.php
+    envVars:
+      - key: PREVERIX_DB_HOST
+        value: 127.0.0.1
+      - key: PREVERIX_DB_PORT
+        value: "3306"
+      - key: PREVERIX_DB_NAME
+        value: preverix
+      - key: PREVERIX_DB_USER
+        value: preverix_app
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite

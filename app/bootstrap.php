@@ -2,18 +2,30 @@
 declare(strict_types=1);
 
 $configPath = __DIR__ . DIRECTORY_SEPARATOR . 'config.php';
-if (!is_file($configPath)) {
-    http_response_code(503);
-    header('Content-Type: text/plain; charset=utf-8');
-    exit("Falta app/config.php. Copie app/config.example.php, ajuste la conexión local y vuelva a cargar la página.\n");
-}
-
-$config = require $configPath;
+$config = is_file($configPath) ? require $configPath : [];
 if (!is_array($config) || !isset($config['database']) || !is_array($config['database'])) {
-    throw new RuntimeException('La configuración de base de datos no tiene el formato esperado.');
+    if (!is_file($configPath)) $config = ['database'=>[]];
+    else throw new RuntimeException('La configuración de base de datos no tiene el formato esperado.');
 }
 
 $databaseConfig = $config['database'];
+$environmentDatabaseKeys = [
+    'PREVERIX_DB_HOST'=>'host', 'PREVERIX_DB_PORT'=>'port', 'PREVERIX_DB_NAME'=>'database',
+    'PREVERIX_DB_USER'=>'username', 'PREVERIX_DB_PASSWORD'=>'password',
+];
+foreach ($environmentDatabaseKeys as $environmentKey=>$databaseKey) {
+    $environmentValue=getenv($environmentKey);
+    if ($environmentValue!==false) $databaseConfig[$databaseKey]=$environmentValue;
+}
+$databaseConfig['charset']??='utf8mb4';
+if (!isset($config['n8n_token']) && getenv('PREVERIX_N8N_TOKEN')!==false) $config['n8n_token']=getenv('PREVERIX_N8N_TOKEN');
+foreach (['host','port','database','username','password'] as $requiredKey) {
+    if (!array_key_exists($requiredKey,$databaseConfig)) {
+        http_response_code(503);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit("Configura app/config.php o las variables PREVERIX_DB_* del entorno.\n");
+    }
+}
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([

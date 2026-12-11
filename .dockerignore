@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+.env.*
+!.env.example
+app/config.php
+vendor
+node_modules
+storage/logs
+storage/cache
+*.sql.bak
+*.zip
