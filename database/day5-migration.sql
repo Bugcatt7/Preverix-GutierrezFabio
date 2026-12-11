@@ -14,8 +14,11 @@ WHERE a.accion_id BETWEEN 1 AND 6 AND a.celda_id IS NULL AND a.fuente_id IS NULL
 ALTER TABLE ACCION
     ADD COLUMN referencias_agente VARCHAR(1000) NULL AFTER celda_id,
     ADD KEY ix_accion_celda (celda_id),
+    DROP FOREIGN KEY fk_accion_fuente,
+    ADD CONSTRAINT fk_accion_fuente FOREIGN KEY (fuente_id) REFERENCES FUENTE (fuente_id)
+      ON UPDATE RESTRICT ON DELETE RESTRICT,
     ADD CONSTRAINT fk_accion_celda FOREIGN KEY (celda_id) REFERENCES CELDA_MATRIZ (celda_id)
-      ON UPDATE RESTRICT ON DELETE SET NULL,
+      ON UPDATE RESTRICT ON DELETE RESTRICT,
     ADD CONSTRAINT chk_accion_trazable CHECK (fuente_id IS NOT NULL OR celda_id IS NOT NULL);
 
 CREATE TABLE IF NOT EXISTS REPORTE_AUTOMATIZADO (

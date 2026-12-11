@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Destino elegido para la demostración: Render Free mediante Docker. Preparación en el repositorio terminada; despliegue público pendiente de crear el servicio.** Esta configuración junta Apache/PHP y MariaDB dentro de un contenedor temporal y carga exclusivamente la base DEMO al arrancar. No se inventa una URL ni se afirma que F4 esté aprobada. Aplicación local observada en XAMPP/MariaDB `127.0.0.1:3307`, PHP `127.0.0.1:8000`; n8n y MCP pueden quedarse locales.
+**Destino elegido para la demostración: Render Free mediante Docker. Blueprint creado desde `main`; la imagen construyó, pero el primer arranque falló al crear `ACCION`.** Render/MariaDB reportó error 1901 porque el `CHECK` de trazabilidad usaba columnas con FK `ON DELETE SET NULL`. Se cambiaron esas acciones a `RESTRICT` y el detector de bootstrap ahora busca la tabla final `REPORTE_AUTOMATIZADO`, de modo que pueda continuar una inicialización parcial. Corrección subida pendiente de confirmar en el siguiente deploy. La app reúne Apache/PHP y MariaDB en un contenedor DEMO temporal. URL, `/health.php` y acceso externo todavía sin verificar; n8n y MCP siguen locales.
 
 **Límite para la presentación:** el contenedor gratuito no tiene almacenamiento persistente; si Render reinicia, duerme o redepliega la instancia, la base DEMO vuelve a su estado inicial. Es apropiado para una demostración efímera, no para conservar registros ni para uso oficial. Render indica que Free Web Services se duermen tras 15 minutos sin tráfico y pueden tardar cerca de un minuto en reactivarse.
 
@@ -42,10 +42,10 @@ Si se usa la URL para grabar, despierta el servicio unos minutos antes: Free se 
 
 | Dato | Resultado |
 |---|---|
-| Opción/proveedor | Render Free, Blueprint Docker (preparado; no creado aún) |
+| Opción/proveedor | Render Free, Blueprint Docker creado; corrección de bootstrap pendiente de verificar |
 | URL pública | Pendiente; Render la asigna al crear el servicio |
 | Document root | Apache del contenedor: `/var/www/html/public` |
 | Base DEMO | MariaDB dentro del contenedor; seed al arranque; datos efímeros |
 | MCP y n8n | Locales; no expuestos públicamente |
 | Acceso desde incógnito/otra computadora | Pendiente; despliegue no ejecutado |
-| Problemas y correcciones | YAML parseado, entrypoint pasa `bash -n`, PHP pasa lint y el override de configuración conectó a XAMPP. No hay Docker instalado en el entorno de trabajo, así que la imagen aún requiere el build remoto de Render. |
+| Problemas y correcciones | Render construyó la imagen. El primer arranque falló con MariaDB error 1901 en `chk_accion_trazable`; FK de fuente/celda cambiadas a `RESTRICT` y bootstrap parcial corregido. XAMPP MariaDB 10.4 aceptó una prueba DDL equivalente. Confirmar redeploy, `/health.php` y URL. Docker no está instalado localmente. |

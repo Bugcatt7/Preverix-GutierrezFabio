@@ -14,7 +14,7 @@ until mariadb-admin ping --silent >/dev/null 2>&1; do
 done
 
 mariadb -uroot -e "CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-if ! mariadb -uroot "$DB_NAME" -Nse "SHOW TABLES LIKE 'ORGANIZACION'" | grep -q ORGANIZACION; then
+if ! mariadb -uroot "$DB_NAME" -Nse "SHOW TABLES LIKE 'REPORTE_AUTOMATIZADO'" | grep -q REPORTE_AUTOMATIZADO; then
     mariadb -uroot < /var/www/html/database/schema.sql
     mariadb -uroot < /var/www/html/database/seed.sql
     mariadb -uroot < /var/www/html/database/day4-fixtures.sql

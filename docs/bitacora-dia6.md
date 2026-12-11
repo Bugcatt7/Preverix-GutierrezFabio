@@ -18,7 +18,7 @@
 - S6 con MariaDB inaccesible: el handler de `health.php` emitio `unavailable`; el detalle tecnico solo quedo en `error_log`. Falta comprobacion HTTP en Render.
 - El usuario Render se acoto a SELECT general y escrituras por tabla; privilegios efectivos pendientes de probar tras crear el servicio. XAMPP local sigue usando root.
 - Se completo `docs/gobernanza.md` y el borrador de reflexion de `docs/acta-aceptacion.md` con IA, a pedido expreso del usuario. La autoria con IA se declara; no se presenta como texto escrito sin asistencia.
-- Render se preparo en el commit previo. No hay Docker local ni sesion de navegador disponible para crear el Blueprint.
+- Fabio creo el Blueprint de Render desde `main`. La imagen construyo, pero MariaDB fallo en `chk_accion_trazable` con error 1901 porque el CHECK referenciaba columnas FK con `ON DELETE SET NULL`. Se ajusto schema/migracion a `RESTRICT` y el entrypoint ahora detecta inicializacion incompleta por `REPORTE_AUTOMATIZADO`; MariaDB local 10.4 acepto la DDL equivalente. Redeploy y `/health.php` pendientes.
 
 ## Registro de uso de IA
 
@@ -32,6 +32,6 @@
 - F1: aprobado localmente, 15/15.
 - F2: parcial; falta prueba de ATQ-5 con el estratega.
 - F3: aprobado localmente; repetir en Render.
-- F4: pendiente; crear Blueprint, obtener URL y probar desde incognito.
+- F4: parcial; Blueprint creado, falta confirmar redeploy, obtener URL y probar desde incognito.
 - F5: pendiente; recorrido publico y evidencia.
 - No crear release v1.0 ni cerrar acta/video hasta completar F2, F4 y F5.
