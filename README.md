@@ -58,6 +58,10 @@ Los resultados observados de E1–E5 están documentados en `docs/pruebas-dia4.m
 
 ## Día 5: auditoría, estratega y n8n
 
+### Chat web del estratega R01
+
+La pantalla de auditoria incluye ahora un chat Gemini de solo lectura que consulta el expediente y la matriz. Si se solicita, devuelve un plan R01 para pasarlo al validador existente; guardar acciones sigue requiriendo validacion y aceptacion humana. Detalles, limites y privacidad: `docs/estratega-web.md`.
+
 La pantalla `public/auditoria.php` calcula los estados de la matriz 3×3 y expone `public/api/auditoria.php` en modo lectura. El estratega para VS Code MCP usa `prompts/estratega_v2.md`; la app valida referencias y exige aceptación humana antes de registrar acciones. `public/reporte-r01.php` genera el informe imprimible. La configuración del flujo y las credenciales locales están descritas en `n8n/README.md`.
 
 En una base existente del Día 4, ejecuta una vez `database/day5-migration.sql`. La base XAMPP usada durante este trabajo ya tiene la migración aplicada. Las pruebas y resultados están en `docs/pruebas-dia5.md`, la bitácora en `docs/bitacora-dia5.md`, el guion de grabación en `docs/guion-video-dia5.md` y el reporte R01 aceptado en `docs/reporte-r01.pdf`.
