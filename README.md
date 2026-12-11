@@ -55,3 +55,9 @@ Si ya importaste la base del Día 3, aplica una sola vez `database/day4-migratio
 - Textos de prueba: `docs/textos-prueba-dia4.md`
 
 Los resultados observados de E1–E5 están documentados en `docs/pruebas-dia4.md`. El fixture añade un cargo simulado sin titular de la familia Contratos para la consulta E5. El video de entrega debe mostrar E1–E4 en la aplicación y E5 desde el cliente MCP de Visual Studio Code.
+
+## Día 5: auditoría, estratega y n8n
+
+La pantalla `public/auditoria.php` calcula los estados de la matriz 3×3 y expone `public/api/auditoria.php` en modo lectura. El estratega para VS Code MCP usa `prompts/estratega_v2.md`; la app valida referencias y exige aceptación humana antes de registrar acciones. `public/reporte-r01.php` genera el informe imprimible. La configuración del flujo y las credenciales locales están descritas en `n8n/README.md`.
+
+En una base existente del Día 4, ejecuta una vez `database/day5-migration.sql`. La base XAMPP usada durante este trabajo ya tiene la migración aplicada. Las pruebas y resultados están en `docs/pruebas-dia5.md`, la bitácora en `docs/bitacora-dia5.md`, el guion de grabación en `docs/guion-video-dia5.md` y el reporte R01 aceptado en `docs/reporte-r01.pdf`.

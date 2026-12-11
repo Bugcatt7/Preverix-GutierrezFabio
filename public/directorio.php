@@ -210,9 +210,7 @@ render_errors($errors);
     <?php if ($subjects === []): ?>
         <p>No hay registros para estos filtros. Un resultado vacío no demuestra que un cargo o una persona no exista.</p>
     <?php else: ?>
-        <div class="table-wrap"><table class="table-directory">
-            <thead><tr><th>Cargo / persona</th><th>Familia / nivel</th><th>Relación registrada</th><th>Evidencia actual</th><th>Detalle</th></tr></thead>
-            <tbody>
+        <div class="directory-list">
             <?php foreach ($subjects as $subject): ?>
                 <?php
                     $subjectKey = $subject['sujeto_tipo'] . ':' . $subject['sujeto_id'];
@@ -220,34 +218,41 @@ render_errors($errors);
                     $isSimulated = (bool) $subject['es_simulado'];
                     $detailUrl = 'detalle.php?tipo=' . rawurlencode($subject['sujeto_tipo']) . '&sujeto_id=' . rawurlencode((string) $subject['sujeto_id']);
                 ?>
-                <tr>
-                    <td>
+                <article class="directory-card">
+                    <header class="directory-card-header">
+                        <div class="directory-identity">
                         <a href="<?= escape_html($detailUrl) ?>"><?= escape_html($subject['sujeto_nombre']) ?></a>
-                        <div class="muted"><?= escape_html($subject['sujeto_tipo']) ?> · ID <?= escape_html($subject['sujeto_id']) ?></div>
+                        <div class="directory-subtitle"><?= escape_html($subject['sujeto_tipo']) ?> · ID <?= escape_html($subject['sujeto_id']) ?>
+                            <?php if ($isSimulated): ?><span class="badge demo">Simulado</span><?php endif; ?>
+                        </div>
                         <?php if ($subject['sujeto_tipo'] === 'CARGO' && $subject['titulo_traducido']): ?>
-                            <div>Original: <?= escape_html($subject['titulo_original']) ?></div>
-                            <div>Traducción: <?= escape_html($subject['titulo_traducido']) ?></div>
+                            <div class="directory-translation">Original: <?= escape_html($subject['titulo_original']) ?> <span aria-hidden="true">·</span> Traducción: <?= escape_html($subject['titulo_traducido']) ?></div>
                         <?php endif; ?>
-                        <?php if ($isSimulated): ?><span class="badge demo">Simulado</span><?php endif; ?>
-                    </td>
-                    <td>
+                        </div>
+                        <a class="button secondary directory-action" href="<?= escape_html($detailUrl) ?>">Ver detalle e historial</a>
+                    </header>
+                    <div class="directory-meta">
+                        <div class="directory-meta-item"><span class="directory-label">Familia / nivel</span>
                         <?php if ($subject['sujeto_tipo'] === 'CARGO'): ?>
                             <?= escape_html($subject['familia_funcional']) ?> · <?= escape_html($subject['nivel']) ?>
                         <?php elseif ($subject['familias_vinculadas']): ?>
                             <?= escape_html($subject['familias_vinculadas']) ?> · <?= escape_html($subject['niveles_vinculados']) ?>
                         <?php else: ?>Sin familia/nivel asociado<?php endif; ?>
-                    </td>
-                    <td>
+                        </div>
+                        <div class="directory-meta-item"><span class="directory-label">Relación registrada</span>
                         <?php if ($subject['sujeto_tipo'] === 'CARGO'): ?>
                             <?= $subject['tiene_titular'] ? 'Con persona vinculada' : 'Sin titular registrado; no se infiere vacancia.' ?>
                         <?php else: ?>
                             <?= $subject['tiene_cargo'] ? 'Con cargo asociado' : 'Sin cargo asociado; no se infiere inexistencia de cargo.' ?>
                         <?php endif; ?>
-                    </td>
-                    <td>
+                        </div>
+                    </div>
+                    <section class="directory-evidence" aria-label="Evidencia actual">
+                        <h3>Evidencia actual</h3>
                         <?php if ($subjectClaims === []): ?>
-                            <span class="muted">Sin evidencia encontrada</span>
+                            <p class="directory-empty-evidence">Sin evidencia encontrada</p>
                         <?php else: ?>
+                            <div class="directory-claims">
                             <?php foreach ($subjectClaims as $claim): ?>
                                 <?php
                                     $isSuggested = $claim['estado_evidencia'] === 'SUGERIDO_POR_PREVERIX';
@@ -273,13 +278,12 @@ render_errors($errors);
                                     </div>
                                 </div>
                             <?php endforeach; ?>
+                            </div>
                         <?php endif; ?>
-                    </td>
-                    <td><a href="<?= escape_html($detailUrl) ?>">Ver detalle e historial</a></td>
-                </tr>
+                    </section>
+                </article>
             <?php endforeach; ?>
-            </tbody>
-        </table></div>
+        </div>
     <?php endif; ?>
 </section>
 <?php render_footer(); ?>

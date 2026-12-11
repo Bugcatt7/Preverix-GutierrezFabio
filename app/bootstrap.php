@@ -227,6 +227,7 @@ function render_header(string $title): void
         'detalles.php' => 'Detalles',
         'afirmaciones.php' => 'Fuentes y afirmaciones',
         'extraer.php' => 'Extraer afirmaciones',
+        'auditoria.php' => 'Auditoría Día 5',
     ];
     $currentPage = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
     foreach ($navItems as $page => $label) {

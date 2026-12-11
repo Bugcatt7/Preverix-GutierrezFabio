@@ -23,23 +23,25 @@ render_header('Detalles');
     <?php if ($positions === []): ?>
         <p>No hay cargos registrados.</p>
     <?php else: ?>
-        <div class="table-wrap"><table class="table-positions">
-            <thead><tr><th>Título original</th><th>Traducción</th><th>Familia funcional</th><th>Nivel</th><th></th></tr></thead>
-            <tbody>
+        <div class="catalog-grid catalog-grid-positions">
             <?php foreach ($positions as $position): ?>
-                <tr>
-                    <td>
-                        <?= escape_html($position['titulo_original']) ?>
-                        <?php if ($position['es_simulado']): ?><span class="badge demo">Simulado</span><?php endif; ?>
-                    </td>
-                    <td><?= escape_html($position['titulo_traducido'] ?: 'No registrada') ?></td>
-                    <td><?= escape_html($position['familia_funcional']) ?></td>
-                    <td><?= escape_html($position['nivel']) ?></td>
-                    <td><a class="button secondary" href="detalle.php?tipo=CARGO&amp;sujeto_id=<?= escape_html($position['cargo_id']) ?>">Ver detalle e historial</a></td>
-                </tr>
+                <article class="catalog-card">
+                    <div class="catalog-card-heading">
+                        <div>
+                            <h3><?= escape_html($position['titulo_original']) ?></h3>
+                            <?php if ($position['es_simulado']): ?><span class="badge demo">Simulado</span><?php endif; ?>
+                        </div>
+                        <span class="catalog-id">Cargo #<?= escape_html($position['cargo_id']) ?></span>
+                    </div>
+                    <div class="catalog-facts">
+                        <div><span>Traducción</span><strong><?= escape_html($position['titulo_traducido'] ?: 'No registrada') ?></strong></div>
+                        <div><span>Familia funcional</span><strong><?= escape_html($position['familia_funcional']) ?></strong></div>
+                        <div><span>Nivel</span><strong><?= escape_html($position['nivel']) ?></strong></div>
+                    </div>
+                    <a class="button secondary catalog-action" href="detalle.php?tipo=CARGO&amp;sujeto_id=<?= escape_html($position['cargo_id']) ?>">Ver detalle e historial</a>
+                </article>
             <?php endforeach; ?>
-            </tbody>
-        </table></div>
+        </div>
     <?php endif; ?>
 </section>
 
@@ -48,20 +50,20 @@ render_header('Detalles');
     <?php if ($people === []): ?>
         <p>No hay personas registradas.</p>
     <?php else: ?>
-        <div class="table-wrap"><table>
-            <thead><tr><th>Persona</th><th></th></tr></thead>
-            <tbody>
+        <div class="catalog-grid catalog-grid-people">
             <?php foreach ($people as $person): ?>
-                <tr>
-                    <td>
-                        <?= escape_html($person['nombre_mostrado']) ?>
-                        <?php if ($person['es_simulada']): ?><span class="badge demo">Simulado</span><?php endif; ?>
-                    </td>
-                    <td><a class="button secondary" href="detalle.php?tipo=PERSONA&amp;sujeto_id=<?= escape_html($person['persona_id']) ?>">Ver detalle e historial</a></td>
-                </tr>
+                <article class="catalog-card person-card">
+                    <div class="catalog-card-heading">
+                        <div>
+                            <h3><?= escape_html($person['nombre_mostrado']) ?></h3>
+                            <?php if ($person['es_simulada']): ?><span class="badge demo">Simulado</span><?php endif; ?>
+                        </div>
+                        <span class="catalog-id">Persona #<?= escape_html($person['persona_id']) ?></span>
+                    </div>
+                    <a class="button secondary catalog-action" href="detalle.php?tipo=PERSONA&amp;sujeto_id=<?= escape_html($person['persona_id']) ?>">Ver detalle e historial</a>
+                </article>
             <?php endforeach; ?>
-            </tbody>
-        </table></div>
+        </div>
     <?php endif; ?>
 </section>
 <?php render_footer(); ?>

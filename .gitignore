@@ -18,5 +18,6 @@ Thumbs.db
 /node_modules/
 /storage/cache/
 /storage/logs/
+/storage/report-dia5-page1.png
 __pycache__/
 *.py[cod]
