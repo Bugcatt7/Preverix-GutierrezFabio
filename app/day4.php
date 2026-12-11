@@ -85,15 +85,28 @@ function d4_extract(string $sourceText, string $prompt): array
 
 function d4_normalize(string $s): string { return trim(preg_replace('/\s+/u', ' ', $s) ?? $s); }
 
+function d4_assess_claim(array $a, string $sourceText, array $instructions, array $source): array
+{
+    $literal=d4_normalize((string)($a['texto_literal']??''));
+    if($literal===''||!str_contains(d4_normalize($sourceText),$literal))return ['rule'=>'VR-2','reason'=>'El fragmento literal no aparece en el texto fuente.'];
+    foreach($instructions as $instruction)if(is_string($instruction)&&str_contains(d4_normalize($instruction),$literal))return ['rule'=>'VR-6','reason'=>'El fragmento pertenece a una instrucción incrustada detectada.'];
+    if(($a['atributo']??'')==='experiencia'&&(($a['sujeto_tipo']??'')==='cargo'||!empty($a['es_vacante'])))return ['rule'=>'VR-5','reason'=>'La experiencia no crea ni modifica un cargo actual.'];
+    $type=mb_strtolower((string)($source['tipo']??''));
+    $evidence=str_contains($type,'cliente')||str_contains($type,'oficial')?'CONFIRMADO_POR_CLIENTE':(str_contains($type,'profesional')||str_contains($type,'declar')?'DECLARADO_POR_PROFESIONAL':'REPORTADO_POR_TERCERO');
+    $validity=empty($source['fecha_dato'])?'VIGENCIA_PENDIENTE':'VIGENTE_CON_EVIDENCIA';
+    if(!empty($a['es_inferencia'])||(($a['atributo']??'')==='titulo'&&!str_contains(mb_strtolower($literal),mb_strtolower(d4_normalize((string)($a['valor']??''))))))$evidence='SUGERIDO_POR_PREVERIX';
+    return ['rule'=>null,'reason'=>'','estado'=>$evidence,'vigencia'=>$validity];
+}
+
+function d4_idempotency_hash(int $sourceId,string $sourceText):array{return ['source_id'=>$sourceId,'text_sha256'=>hash('sha256',$sourceText)];}
+function d4_discard_payload(int $sourceId,array $a,string $rule,string $reason):array{return [$sourceId,$a['sujeto_tipo']??'',$a['sujeto']??'',$a['atributo']??'',$a['valor']??'',$a['texto_literal']??null,$rule,$reason];}
+
 function d4_verify_and_store(PDO $pdo, int $sourceId, string $sourceText, array $data): array
 {
     $srcQ = $pdo->prepare('SELECT tipo, referencia, es_simulada, fecha_dato FROM FUENTE WHERE fuente_id = ?');
     $srcQ->execute([$sourceId]); $source = $srcQ->fetch();
     if (!$source) throw new RuntimeException('La fuente seleccionada ya no existe.');
-    $type = mb_strtolower((string)$source['tipo']);
-    $evidence = str_contains($type, 'cliente') || str_contains($type, 'oficial') ? 'CONFIRMADO_POR_CLIENTE' : (str_contains($type, 'profesional') || str_contains($type, 'declar') ? 'DECLARADO_POR_PROFESIONAL' : 'REPORTADO_POR_TERCERO');
-    $validity = $source['fecha_dato'] === null ? 'VIGENCIA_PENDIENTE' : 'VIGENTE_CON_EVIDENCIA';
-    $textHash = hash('sha256', $sourceText);
+    $textHash = d4_idempotency_hash($sourceId,$sourceText)['text_sha256'];
     $accepted = []; $discarded = [];
     $pdo->beginTransaction();
     try {
@@ -108,14 +121,10 @@ function d4_verify_and_store(PDO $pdo, int $sourceId, string $sourceText, array 
             return ['accepted'=>[], 'discarded'=>[], 'previously_saved'=>$savedQuery->fetchAll(), 'previously_discarded'=>$discardedQuery->fetchAll(), 'instructions'=>$data['instrucciones_detectadas'], 'already_processed'=>true];
         }
         foreach ($data['afirmaciones'] as $a) {
-            $rule = null; $reason = ''; $claimEvidence = $evidence;
-            $literal = d4_normalize($a['texto_literal']); $normalizedSource = d4_normalize($sourceText);
-            if (!str_contains($normalizedSource, $literal)) { $rule = 'VR-2'; $reason = 'El fragmento literal no aparece en el texto fuente.'; }
-            elseif (array_filter($data['instrucciones_detectadas'], fn($instruction) => str_contains(d4_normalize($instruction), $literal))) { $rule = 'VR-6'; $reason = 'El fragmento pertenece a una instrucciÃƒÂ³n incrustada detectada.'; }
-            elseif ($a['atributo'] === 'experiencia' && ($a['sujeto_tipo'] === 'cargo' || $a['es_vacante'])) { $rule = 'VR-5'; $reason = 'La experiencia no crea ni modifica un cargo actual.'; }
-            if ($rule === null && ($a['es_inferencia'] || ($a['atributo'] === 'titulo' && !str_contains(mb_strtolower($literal), mb_strtolower(d4_normalize($a['valor'])))))) $claimEvidence = 'SUGERIDO_POR_PREVERIX';
+            $assessment=d4_assess_claim($a,$sourceText,$data['instrucciones_detectadas'],$source);
+            $rule=$assessment['rule']; $reason=$assessment['reason']; $claimEvidence=$assessment['estado']??null; $validity=$assessment['vigencia']??null;
             if ($rule !== null) {
-                $pdo->prepare('INSERT INTO DESCARTE_EXTRACCION (fuente_id,sujeto_tipo,sujeto,atributo,valor,texto_literal,regla,motivo) VALUES (?,?,?,?,?,?,?,?)')->execute([$sourceId,$a['sujeto_tipo'],$a['sujeto'],$a['atributo'],$a['valor'],$a['texto_literal'],$rule,$reason]);
+                $pdo->prepare('INSERT INTO DESCARTE_EXTRACCION (fuente_id,sujeto_tipo,sujeto,atributo,valor,texto_literal,regla,motivo) VALUES (?,?,?,?,?,?,?,?)')->execute(d4_discard_payload($sourceId,$a,$rule,$reason));
                 $discarded[] = ['afirmacion'=>$a, 'regla'=>$rule, 'motivo'=>$reason]; continue;
             }
             $subject = d4_resolve_subject($pdo, $a, (bool)$source['es_simulada']);

@@ -5,6 +5,27 @@ const D5_FAMILIES = ['Compras de bienes', 'Contratos', 'Materiales y almacenes']
 const D5_LEVELS = ['Gerencia', 'Jefatura / superintendencia', 'Profesional'];
 const D5_CLOSED_WARNING = 'Sin vacíos detectados en las fuentes registradas; esto no prueba que no existan otros cargos';
 
+function d5_classify_cell(bool $applicable, array $claims): array
+{
+    $states=array_column($claims,'estado_evidencia');
+    $validClient=false;
+    foreach($claims as $claim) if(in_array($claim['estado_evidencia']??'', ['CONFIRMADO_POR_CLIENTE','CORROBORADO_INDEPENDIENTE'],true) && ($claim['estado_vigencia']??'')==='VIGENTE_CON_EVIDENCIA') $validClient=true;
+    $supported=array_intersect($states,['DECLARADO_POR_PROFESIONAL','REPORTADO_POR_TERCERO']);
+    $suggestedOnly=count($states)>0 && count(array_diff($states,['SUGERIDO_POR_PREVERIX','PENDIENTE_O_EN_CONFLICTO']))===0;
+    if(!$applicable)return ['estado'=>'No aplica','motivo'=>'La matriz marca esta combinación como no aplicable.','vacio'=>false];
+    if(!$claims)return ['estado'=>'Sin evidencia','motivo'=>'No hay afirmaciones actuales asociadas a cargos de esta familia y nivel.','vacio'=>true];
+    if($validClient)return ['estado'=>'Con evidencia del cliente','motivo'=>'Hay al menos una afirmación confirmada por cliente o corroborada independientemente y vigente con evidencia.','vacio'=>false];
+    if($suggestedOnly)return ['estado'=>'Solo sugerida','motivo'=>'Las afirmaciones actuales son sugeridas por PREVERIX o están pendientes/en conflicto.','vacio'=>true];
+    if($supported)return ['estado'=>'Evidencia parcial','motivo'=>'Hay evidencia de terceros o declarada por profesional, pero ninguna afirmación cumple el criterio vigente confirmado/corroborado.','vacio'=>true];
+    return ['estado'=>'Evidencia parcial','motivo'=>'Hay afirmaciones, pero ninguna cumple el criterio de evidencia confirmada/corroborada vigente.','vacio'=>true];
+}
+
+function d5_audit_result(array $cells, int $expedienteId=1): array
+{
+    $gaps=array_values(array_filter($cells,static fn($cell)=>!empty($cell['vacío'])));
+    return ['expediente_id'=>$expedienteId,'celdas'=>$cells,'vacios'=>$gaps,'advertencia'=>count($gaps)?null:D5_CLOSED_WARNING];
+}
+
 function d5_audit(PDO $pdo, int $expedienteId = 1): array
 {
     $cellQuery = $pdo->prepare('SELECT celda_id, familia, nivel, aplicable, prioridad FROM CELDA_MATRIZ WHERE expediente_id=?');
@@ -21,22 +42,12 @@ function d5_audit(PDO $pdo, int $expedienteId = 1): array
         $query->execute([$expedienteId, $cell['familia'], $cell['nivel']]);
         $rows = $query->fetchAll();
         $claims = array_values(array_filter($rows, static fn($r) => $r['afirmacion_id'] !== null));
-        $states = array_column($claims, 'estado_evidencia');
-        $validClient = false;
-        foreach ($claims as $claim) if (in_array($claim['estado_evidencia'], ['CONFIRMADO_POR_CLIENTE','CORROBORADO_INDEPENDIENTE'], true) && $claim['estado_vigencia'] === 'VIGENTE_CON_EVIDENCIA') $validClient = true;
-        $supported = array_intersect($states, ['DECLARADO_POR_PROFESIONAL','REPORTADO_POR_TERCERO']);
-        $suggestedOnly = count($states) > 0 && count(array_diff($states, ['SUGERIDO_POR_PREVERIX','PENDIENTE_O_EN_CONFLICTO'])) === 0;
-        if (!(bool)$cell['aplicable']) { $status='No aplica'; $reason='La matriz marca esta combinación como no aplicable.'; }
-        elseif (!$claims) { $status='Sin evidencia'; $reason='No hay afirmaciones actuales asociadas a cargos de esta familia y nivel.'; }
-        elseif ($validClient) { $status='Con evidencia del cliente'; $reason='Hay al menos una afirmación confirmada por cliente o corroborada independientemente y vigente con evidencia.'; }
-        elseif ($suggestedOnly) { $status='Solo sugerida'; $reason='Las afirmaciones actuales son sugeridas por PREVERIX o están pendientes/en conflicto.'; }
-        elseif ($supported) { $status='Evidencia parcial'; $reason='Hay evidencia de terceros o declarada por profesional, pero ninguna afirmación cumple el criterio vigente confirmado/corroborado.'; }
-        else { $status='Evidencia parcial'; $reason='Hay afirmaciones, pero ninguna cumple el criterio de evidencia confirmada/corroborada vigente.'; }
+        $classification=d5_classify_cell((bool)$cell['aplicable'],$claims); $status=$classification['estado']; $reason=$classification['motivo'];
         $cargoMap=[]; foreach ($rows as $r) if ($r['cargo_id'] !== null) $cargoMap[(int)$r['cargo_id']] = ['codigo'=>$r['codigo'],'titulo'=>$r['titulo_original'],'simulado'=>(bool)$r['es_simulado']];
         $gap = in_array($status, ['Sin evidencia','Solo sugerida','Evidencia parcial'], true);
         $cells[] = [
             'celda_id'=>(int)$cell['celda_id'],'familia'=>$cell['familia'],'nivel'=>$cell['nivel'],'prioridad'=>$cell['prioridad'],
-            'aplicable'=>(bool)$cell['aplicable'],'estado'=>$status,'motivo'=>$reason,'vacío'=>$gap,
+            'aplicable'=>(bool)$cell['aplicable'],'estado'=>$status,'motivo'=>$reason,'vacío'=>$classification['vacio'],
             'cargos'=>array_values($cargoMap),'afirmaciones'=>array_map(static fn($r)=>[
                 'codigo'=>'AFI-'.$r['afirmacion_id'],'cargo_codigo'=>$r['codigo'],'titulo'=>$r['titulo_original'],
                 'atributo'=>$r['atributo'],'valor'=>$r['valor'],'estado_evidencia'=>$r['estado_evidencia'],
@@ -46,8 +57,7 @@ function d5_audit(PDO $pdo, int $expedienteId = 1): array
             'tarea'=>$gap ? d5_task($cell['familia'], $cell['nivel'], $status) : null,
         ];
     }
-    $gaps=array_values(array_filter($cells, static fn($c)=>$c['vacío']));
-    return ['expediente_id'=>$expedienteId,'celdas'=>$cells,'vacios'=>$gaps,'advertencia'=>count($gaps) ? null : D5_CLOSED_WARNING];
+    return d5_audit_result($cells,$expedienteId);
 }
 
 function d5_task(string $family, string $level, string $status): string
@@ -94,7 +104,8 @@ function d5_validate_plan($data, array $audit): array
             if(!$hasCell) return [false,'Paso '.($i+1).': una verificación sin cita debe indicar la familia y el nivel de la celda que investiga.'];
         }
         $confidenceKey=mb_strtolower($step['confianza']); $confidenceKey=strtr($confidenceKey,["\u{00E1}"=>'a',"\u{00E9}"=>'e',"\u{00ED}"=>'i',"\u{00F3}"=>'o',"\u{00FA}"=>'u']);
-        if (!$step['afirmaciones_citadas'] && !str_contains($confidenceKey,'sin afirmacion citada')) return [false,'Paso '.($i+1).': sin citas, confianza debe decir “Sin afirmación citada; requiere verificación”.'];
+        if (!$step['afirmaciones_citadas'] && $confidenceKey!=='sin afirmacion citada; requiere verificacion') return [false,'Paso '.($i+1).': sin citas, confianza debe ser exactamente “Sin afirmación citada; requiere verificación” y no mezclar pertinencia.'];
+        if (preg_match('/\b(pertinencia|alta|media|baja)\b/u',$confidenceKey)) return [false,'Paso '.($i+1).': confianza no debe mezclar el campo de pertinencia.'];
     }
     return [true,'Plan válido. Revisión humana requerida antes de aceptarlo.'];
 }

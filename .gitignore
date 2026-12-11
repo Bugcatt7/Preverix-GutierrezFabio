@@ -14,6 +14,8 @@ Thumbs.db
 
 # PHP dependencies and generated output (none required by this PMV)
 /vendor/
+/.phpunit.cache/
+/phpunit.phar
 /.venv/
 /node_modules/
 /storage/cache/
